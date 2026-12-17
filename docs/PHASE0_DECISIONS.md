@@ -198,7 +198,7 @@ Still open: the locale and format of the readable text summary, and the app's UI
 Approved by the user on 17 December 2026. These decisions define the scope of FR-103 and the exact character rules for OD-08 name validation. They do not authorize FR-103 implementation, do not change algorithm version 1, and do not approve the default feature list, the database schema, or the screen specifications.
 
 Feature keys:
-- The six system feature keys `attached_bathroom`, `balcony`, `natural_light`, `air_conditioning`, `privacy` and `wardrobe` are approved as stable identifiers only. Their labels, default weights and default enabled states remain unapproved (`IMPLEMENTATION_PLAN.md` §2, "Approve default feature list and weights").
+- The six system feature keys `attached_bathroom`, `balcony`, `natural_light`, `air_conditioning`, `privacy` and `wardrobe` are approved as stable identifiers only. Their labels, per-feature default weights and default enabled states remain unapproved (`IMPLEMENTATION_PLAN.md` §2, "Approve default feature list and weights"). The approved combined default of 6800 bps (D-010) is unchanged.
 - FR-103 validates three separate rules: every key in a calculation's feature list is one of the six system keys; a calculation's feature list contains no duplicate keys; and every room rating key exists in that calculation's stored feature list (OD-04). Checking rating keys against a calculation's own list does not replace the system-key check.
 
 Scope:
@@ -222,6 +222,17 @@ Additional rules:
 - The character sets are fixed tables in `src/domain/names/validateName.ts`. The implementation does not use regular-expression Unicode property escapes or `String.prototype.isWellFormed`, so Node and Hermes behave the same.
 - Updating the tables to a later Unicode version is a deliberate product-rule change. It is not tied to `algorithmVersion`.
 - Accepted limitations: a name made only of combining marks counts as visible; private-use and unassigned characters count as visible; characters that a font renders as blank, or that the device cannot display, cannot be detected.
+
+Required name-validation tests (in addition to the general FR-103 tests):
+- Each of the 25 code points that `String.prototype.trim()` removes in Node 24, at the start and end of a name: U+0009–U+000D, U+2028 and U+2029 are rejected in step 1; the 18 code points of the step 3 set are trimmed.
+- U+0085 is rejected in step 1, although `trim()` does not remove it.
+- After step 1, the explicit step 3 set removes exactly what Node's `trim()` removes.
+- Internal spaces are preserved.
+- Each rejected character, and each explicitly allowed character inside an otherwise visible name.
+- The first and last code point of every BLANK range, and the code point just outside each range.
+- The BLANK table equals the pinned Unicode 17.0 list above.
+- Names made only of U+180E, U+200B or U+2060 are blank; U+FEFF is trimmed at the ends and counts as blank inside a name.
+- Approved examples: emoji ZWJ sequences, emoji tag sequences, Persian with ZWNJ, Arabic with RLM, and `e` + U+0301 (one code point after NFC) are valid. Names made only of whitespace, ZWNJ, ZWJ, RLM, U+FE0F, U+3164, U+200B with U+00A0, or U+2800 are blank. A lone combining mark and a private-use character are accepted. A lone surrogate, a line break, U+202E and an isolate pair are rejected.
 
 ## Phase gate
 
