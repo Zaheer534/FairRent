@@ -67,15 +67,19 @@ States:
 
 Fields:
 - Calculation name.
-- Total rent amount.
-- Currency picker.
-- Area unit picker: square feet or square metres.
+- Total rent amount. Shows the interpreted amount while the user types (for example "= KWD 1.234").
+- Currency picker: the 14 supported currencies, labelled by ISO code and name. Pre-filled from the Settings default; until one is set, from the device region when its currency is supported, otherwise empty so the user must choose.
+- Area unit picker: square feet or square metres. Pre-filled from the Settings default; until one is set, square feet for the regions US, IN, PK and BD, otherwise square metres.
 
 Validation:
 - Name required: 1–60 characters after trimming, following the name rules in §6.
-- Total rent positive and valid for currency precision.
+- Total rent positive and valid for currency precision, following the amount input rules in §6.
 - Currency supported.
 - Area unit selected.
+
+Changes:
+- Changing the currency keeps the entered amount and relabels it. If the amount has too many decimal places for the new currency, show an inline error until it is corrected.
+- Changing the area unit when any room has an area asks for confirmation and explains that the values are relabelled, not converted.
 
 Actions:
 - Continue to room setup.
@@ -102,7 +106,7 @@ Removal:
 
 Fields:
 - Room name: required, 1–60 characters, following the name rules in §6. Room names are not generated automatically.
-- Room area.
+- Room area: positive, at most three decimal places, following the amount input rules in §6; the calculation's area unit is shown with the field.
 - Feature rating controls (0–5) with labels and short explanations.
 - Occupant list.
 - Add/remove occupant. At 8 occupants the add action is unavailable, and the screen shows the reason (a room can have at most 8 occupants).
@@ -209,8 +213,8 @@ Rules:
 **Purpose:** Configure app defaults and show product information.
 
 MVP settings:
-- Default currency for new calculations.
-- Default area unit.
+- Default currency for new calculations. Until the user chooses one, the region-derived default (or none) applies and is not stored.
+- Default area unit. Until the user chooses one, the region-derived default applies and is not stored.
 - About FairRent.
 - Privacy statement: calculations stay on this device unless the user explicitly exports them.
 - App version.
@@ -266,6 +270,8 @@ Use spacing, typography, radii, and elevation tokens rather than scattered liter
 - When an add action is unavailable because a limit has been reached (20 rooms per calculation, 8 occupants per room), show the reason.
 - If a later app version lowers a limit, an existing calculation at or above the new maximum stays viewable and exportable, and its data is never silently deleted or truncated. Add actions are unavailable (with the reason shown), removing rooms and occupants stays available, and unrelated edits can still be saved without removing excess rooms or occupants. Changed fields must still satisfy the applicable current validation rules (OD-08).
 - Name rules for calculation, room, and occupant names (OD-08), in this order: reject line breaks and control characters with an inline error, never silently removing them; normalize the name to Unicode NFC; trim permitted leading and trailing whitespace; then count Unicode code points, at most 60. Internal spaces are preserved; duplicate room and occupant names are allowed.
+- Amount input rules for rent and room area: a point or a comma is accepted as the single decimal separator; thousands separators are rejected with the message "Enter the amount without thousands separators"; Arabic-Indic, Extended Arabic-Indic, Devanagari and Bengali digits are accepted and shown as 0–9; at most 12 digits before the decimal separator; excess decimal places are rejected with a message naming the allowed number, never rounded. Full rules: `PHASE0_DECISIONS.md`, "Approved currency and area-unit behaviour".
+- Displayed amounts and areas always use digits 0–9. Amounts carry the ISO currency code; areas carry "m²" or "ft²" with the accessibility label "square metres" or "square feet".
 - Preserve entered draft values when moving between steps.
 - Keyboard must not cover active fields or primary actions.
 - Confirm destructive actions.

@@ -138,9 +138,15 @@ Flatmates often divide rent equally even when rooms differ substantially in size
 
 ## 7. Supported currencies
 
-MVP should ship with a curated currency list including PKR, INR, USD, GBP, EUR, AED, SAR, CAD, AUD, and BDT. The currency module should be data-driven so additional ISO 4217 currencies can be added without changing the calculation engine.
+MVP ships with this curated currency list (ISO 4217 code and minor-unit exponent): PKR 2, INR 2, USD 2, GBP 2, EUR 2, AED 2, SAR 2, CAD 2, AUD 2, BDT 2, KWD 3, BHD 3, OMR 3, and JPY 0. The currency module should be data-driven so additional ISO 4217 currencies can be added without changing the calculation engine.
 
-No exchange-rate conversion is performed. Each calculation has exactly one currency. Store amounts as integer minor units using the currency's configured exponent (for example, two decimal places for PKR and USD; zero for JPY if later added). Formatting must use locale-aware currency formatting where supported. Amounts are formatted for the device locale and labelled with the ISO 4217 currency code (for example, “PKR 60,000.00”) rather than a currency symbol (OD-09).
+No exchange-rate conversion is performed. Each calculation has exactly one currency, chosen by the user; the default currency only pre-fills new calculations. Until the user sets a default in Settings, it comes from the device region when that region's currency is supported; otherwise the user chooses. Changing the currency of a calculation keeps the entered amount and relabels it. Store amounts as integer minor units using the currency's configured exponent (for example, two decimal places for PKR and USD, three for KWD, zero for JPY). Formatting must use locale-aware currency formatting where supported. Amounts are formatted for the device locale with digits 0–9 and labelled with the ISO 4217 currency code (for example, “PKR 60,000.00”) rather than a currency symbol (OD-09).
+
+Amounts accept a point or a comma as the decimal separator, no thousands separators, and at most 12 digits before the decimal separator. The interpreted amount is shown while the user types.
+
+Area units are square metres and square feet, one unit per calculation. Until the user sets a default in Settings, the default unit is square feet in the United States, India, Pakistan, and Bangladesh, and square metres elsewhere. Areas accept at most three decimal places. Changing a calculation's area unit relabels the entered values without converting them, which leaves every allocation unchanged.
+
+The full rules are recorded in `PHASE0_DECISIONS.md` (“Approved currency and area-unit behaviour”).
 
 ## 8. Calculation policy summary
 

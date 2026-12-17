@@ -40,7 +40,7 @@
 
 This record does not claim that all product and technical specifications have been approved. The user should review and approve:
 - The complete calculation model, including the feature list and default weights.
-- Currency and area input constraints.
+- Currency and area input constraints. *(Approved 17 December 2026; see "Approved currency and area-unit behaviour" below.)*
 - The database schema and local data lifecycle.
 - The navigation and screen specifications.
 - The architecture and dependency choices. *(Approved by D-017, 17 December 2026.)*
@@ -66,7 +66,7 @@ FR-104 must not start until OD-01 to OD-05 are resolved. OD-03, OD-04 and OD-05 
 
 ### Resolved open decisions
 
-These decisions were approved by the user on 17 December 2026. They do not change calculation algorithm version 1 or its formula, and they preserve the existing calculation constraints above. They do not resolve any other open decision, do not authorize Phase 2 or later work, and do not unblock FR-103, which still depends on the outstanding Phase 0 approval of currency and area-unit behaviour.
+These decisions were approved by the user on 17 December 2026. They do not change calculation algorithm version 1 or its formula, and they preserve the existing calculation constraints above. They do not resolve any other open decision, and do not authorize Phase 2 or later work. FR-103's remaining dependency, the Phase 0 approval of currency and area-unit behaviour, was approved on 17 December 2026 (see "Approved currency and area-unit behaviour" below).
 
 **OD-04 — Feature-list source (Option A)**
 - Each calculation stores its own complete copy of the system-defined feature list.
@@ -156,10 +156,42 @@ Existing calculations when a future app version lowers a limit:
 - JSON export and import are unaffected: they carry integer minor units, not formatted text.
 
 Not decided by OD-09:
-- Whether displayed digits are always 0–9 or follow the locale's numbering system.
-- Which locale and format the readable text summary uses.
-- The exact output of the fallback formatter.
-- Currency input behaviour, including whether a locale decimal comma is accepted, remains part of the outstanding Phase 0 approval of currency and area-unit behaviour.
+- Which locale and format the readable text summary uses. This remains open.
+- Display digits, the fallback formatter output, and currency input behaviour were decided by the currency and area-unit approval below.
+
+### Approved currency and area-unit behaviour
+
+Approved by the user on 17 December 2026: all recommendations Q1–Q17 in `PHASE0_CURRENCY_AREA_OPTIONS.md`, with ft² as the default area unit for the regions US, IN, PK and BD. This completes the Phase 0 item "Approve currency and area-unit behaviour". It does not change algorithm version 1, resolve OD-01, OD-02 or OD-06, or authorize Phase 2 or later work.
+
+Currencies:
+- Curated MVP list (ISO 4217 code, exponent): PKR 2, INR 2, USD 2, GBP 2, EUR 2, AED 2, SAR 2, CAD 2, AUD 2, BDT 2, KWD 3, BHD 3, OMR 3, JPY 0. Currency names come from FairRent's metadata.
+- Each calculation has one currency chosen by the user. The Settings default only pre-fills new calculations.
+- Until the user sets a default in Settings, the default currency comes from the region of the runtime's default locale when that region's currency is in the curated list; otherwise there is no preselection and the user must choose. A default set in Settings always wins. The last-used currency is not remembered as a default.
+- Changing the currency after an amount is entered keeps the entered decimal value and relabels it (no conversion); minor units are recalculated for the new exponent. A value with too many decimal places for the new currency must be corrected. On a saved calculation, the currency is then a changed field and is validated on Save.
+- A saved calculation's stored currency code and exponent stay authoritative for viewing, export and unrelated edits, even if a later app version changes that currency's metadata or removes it from the list. Current metadata applies to new calculations, currency changes and imports; imports with an unknown code or a mismatched exponent are rejected.
+
+Monetary input:
+- At most 12 digits before the decimal separator, for every currency. This is a product rule that keeps every amount within the safe-integer range; it is not a realistic rent cap.
+- The decimal separator may be a point or a comma; at most one separator is allowed, and it is always the decimal separator. Grouping separators (comma or point used as a group, spaces, apostrophes, U+00A0, U+202F, U+066C) are rejected.
+- Digits 0–9 are accepted, and Arabic-Indic (U+0660–U+0669), Extended Arabic-Indic (U+06F0–U+06F9), Devanagari (U+0966–U+096F) and Bengali (U+09E6–U+09EF) digits are converted to 0–9. The Arabic decimal separator U+066B is accepted as a decimal separator.
+- Leading and trailing whitespace is trimmed; internal whitespace is rejected. Empty input, signs, exponent notation, currency symbols or codes, and letters are rejected. Leading zeros are accepted. A leading or trailing separator (".5", "5.") is accepted when the exponent is at least 1; any separator is rejected when the exponent is 0. More fraction digits than the exponent are rejected, never rounded. Zero is rejected for rent.
+- The interpreted value is shown while the user types.
+- Parsing is a pure domain function that returns integer minor units, using string arithmetic only.
+
+Area units:
+- Supported units: m² and ft².
+- Until the user sets a default in Settings, the default area unit is ft² for the regions US, IN, PK and BD, and m² for every other region or when no region is available. A default set in Settings always wins.
+- Area input uses the same separator, grouping and digit rules as money, with at most three decimal places and at most 12 digits before the decimal separator. Values must be positive. The 12-digit bound restates the existing safe-integer limit; it is not a realistic area maximum.
+- Areas are stored and calculated in the unit the user entered; no conversion happens at storage or calculation boundaries. Changing a calculation's area unit relabels the existing values without converting them, after a confirmation when any room has an area. Relabelling leaves every allocation unchanged.
+- Area display is domain-owned in `src/domain/area/`: device-locale grouping, digits 0–9, trailing fraction zeros removed (for example "120 ft²"), and the unit shown as "m²" or "ft²" with the accessibility label "square metres" or "square feet".
+
+Monetary display (OD-09 follow-ups):
+- Displayed amounts always use digits 0–9 (`numberingSystem: 'latn'`), with the device locale's grouping and decimal separator.
+- The fallback formatter outputs the ISO code, a regular space, the integer part grouped in threes with ",", then "." and exactly `exponent` fraction digits (none when the exponent is 0), independent of locale. Examples: "JPY 1,235", "USD 1,234.50", "KWD 0.005".
+- Zero is formatted normally (for example "USD 0.00"). Negative amounts never occur in the domain; the formatter rejects them with a domain error.
+- Whether Hermes formats exact decimal-string input correctly must be verified; if it does not, the formatter formats the integer and fraction parts separately or uses the fallback.
+
+Still open: the locale and format of the readable text summary, and the app's UI language.
 
 ## Phase gate
 

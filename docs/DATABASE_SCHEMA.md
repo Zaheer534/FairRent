@@ -28,7 +28,7 @@
 | `name` | TEXT | Required, non-empty; 1–60 Unicode code points after NFC normalization and trimming (OD-08) |
 | `total_rent_minor` | INTEGER | Required, > 0 |
 | `currency_code` | TEXT | Required ISO 4217 code |
-| `currency_exponent` | INTEGER | Required, 0–3 and validated against currency metadata |
+| `currency_exponent` | INTEGER | Required, 0–3; validated against current currency metadata when a calculation is created, its currency changes, or it is imported. A saved calculation's stored code and exponent stay authoritative if later metadata changes |
 | `area_unit` | TEXT | `m2` or `ft2` |
 | `occupant_split_mode_default` | TEXT | `equal` or `custom`; UI default only, each room may override |
 | `algorithm_version` | INTEGER | Required, >= 1 |
@@ -111,7 +111,7 @@ The OD-08 product limits — at most 20 rooms per calculation, at most 8 occupan
 | `value_json` | TEXT | JSON-encoded validated setting |
 | `updated_at` | TEXT | ISO 8601 UTC |
 
-Use for default currency, default area unit, and simple UI preferences. Do not store secrets.
+Use for default currency, default area unit, and simple UI preferences. Do not store secrets. When no default is stored, the app derives one from the device region at runtime and does not persist it (see `PHASE0_DECISIONS.md`, "Approved currency and area-unit behaviour").
 
 ## 3. SQL sketch — initial schema version 1
 
@@ -235,6 +235,7 @@ MVP derives allocations from stored inputs and the recorded algorithm version. P
 - Initial maximum file size: 1 MB.
 - Validate the envelope, schema version, algorithm version, types, numeric ranges, feature keys, weight limits, room/occupant invariants, and custom share totals before persistence.
 - Reject unknown and duplicate feature keys (OD-04). Reject a missing rating for an enabled feature; accept a missing rating for a disabled feature and store it as 0 (OD-03).
+- Reject a currency code outside the curated list, an exponent that does not match current currency metadata, and a total rent or room area with more than 12 digits before the decimal point (`total_rent_minor` of 10^(12 + exponent) or more; `area_milliunits` of 10^15 or more).
 - Reject a calculation that breaks the OD-08 limits: more than 20 rooms, more than 8 occupants in a room, or an invalid calculation, room, or occupant name. Never silently truncate names or discard excess rooms or occupants. Older app versions may reject imports that exceed their supported limits.
 - Reject unsupported future schema versions. Support older versions only when an explicit migration decoder exists.
 - Preserve the imported `algorithmVersion`; do not silently upgrade historical calculation inputs to a newer algorithm.

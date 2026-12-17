@@ -27,7 +27,9 @@
 - `occupants`: one to eight occupants (the maximum is a product limit, OD-08).
 - `occupantSplitMode`: `equal` or `custom`.
 
-Area input may contain at most three decimal places in the selected unit. Reject additional precision rather than silently rounding it. All rooms in one calculation use the same area unit.
+Area input may contain at most three decimal places in the selected unit. Reject additional precision rather than silently rounding it. All rooms in one calculation use the same area unit. Area input follows the same separator, grouping and digit rules as money (§9) and allows at most 12 digits before the decimal separator.
+
+Areas are calculated in the unit the user entered; no unit conversion is applied. Because allocation depends only on each room's share of the total score, multiplying every room's area by the same factor leaves every allocation unchanged. Changing a calculation's area unit therefore relabels the values without converting them.
 
 ### Feature
 - `enabled`: boolean.
@@ -179,10 +181,10 @@ If Room A has two equal occupants, each pays PKR 17,704.92. If Room B has one oc
 ## 8. Validation and edge cases
 
 Reject:
-- Total rent less than or equal to zero, or not representable as a safe supported integer minor-unit amount.
+- Total rent less than or equal to zero, not representable as a safe supported integer minor-unit amount, or with more than 12 digits before the decimal separator.
 - No rooms, or more than 20 rooms (OD-08).
 - Room area less than or equal to zero.
-- Area with more than three decimal places.
+- Area with more than three decimal places, or with more than 12 digits before the decimal separator.
 - Mixed area units within one calculation.
 - Missing or unsupported currency, or invalid currency exponent.
 - Feature rating outside integer range 0–5.
@@ -214,8 +216,11 @@ Handle:
 - Do not convert between currencies.
 - Parse user-entered decimal strings into minor units using currency-specific precision.
 - Reject excess fractional digits rather than silently rounding input.
+- Supported currencies are PKR, INR, USD, GBP, EUR, AED, SAR, CAD, AUD and BDT (exponent 2), KWD, BHD and OMR (exponent 3), and JPY (exponent 0).
+- Amount input accepts a point or a comma as the single decimal separator, rejects grouping separators, converts Arabic-Indic, Extended Arabic-Indic, Devanagari and Bengali digits to 0–9, and allows at most 12 digits before the decimal separator. Parsing returns integer minor units using string arithmetic only. The complete input rules are in `PHASE0_DECISIONS.md` ("Approved currency and area-unit behaviour").
+- A saved calculation's stored currency code and exponent stay authoritative for that calculation, even if a later app version changes the currency's metadata. Current metadata applies to new calculations, currency changes and imports.
 - Format display values using `Intl.NumberFormat` or a verified compatible implementation, with a tested fallback for supported runtimes.
-- Formatting is a pure domain function (OD-09). It converts minor units to an exact decimal string with integer or string arithmetic, never by floating-point division, and always uses the calculation's currency exponent for the number of decimal places rather than the runtime's `Intl` currency data. Amounts are labelled with the ISO 4217 currency code and formatted for the locale passed in.
+- Formatting is a pure domain function (OD-09). It converts minor units to an exact decimal string with integer or string arithmetic, never by floating-point division, and always uses the calculation's currency exponent for the number of decimal places rather than the runtime's `Intl` currency data. Amounts are labelled with the ISO 4217 currency code and formatted for the locale passed in, always with digits 0–9. The fallback formatter outputs the code, a space, the integer part grouped in threes with ",", then "." and exactly `exponent` fraction digits (for example "USD 1,234.50"). Zero is formatted normally; negative amounts are rejected.
 
 ## 10. Explanation shown to users
 

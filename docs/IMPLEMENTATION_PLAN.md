@@ -18,7 +18,7 @@ Tasks:
 - [x] Approve the maximum combined enabled feature weight: 0.80 (80%).
 - [ ] Approve the complete room scoring and occupant splitting model.
 - [ ] Approve default feature list and weights (current defaults total 0.68 / 68.00%).
-- [ ] Approve currency and area-unit behaviour.
+- [x] Approve currency and area-unit behaviour (17 December 2026; see `PHASE0_DECISIONS.md` and `PHASE0_CURRENCY_AREA_OPTIONS.md`).
 - [x] Approve architecture and dependency rules (D-017, 17 December 2026).
 - [ ] Approve database schema.
 - [ ] Approve screen specifications and user flow.
@@ -57,13 +57,13 @@ Exit criteria:
 `AppCard`, `AppEmptyState`, `AppErrorView`, and `AppLoader` are not mandatory FR-102 deliverables. Build each when it is first needed, with its component tests.
 
 ### FR-103 Domain types and validation
-**Depends on:** the outstanding Phase 0 approval of currency and area-unit behaviour (§2). Types affected by OD-03 to OD-05 must follow those decisions, validation follows OD-07, room, occupant, and name limits follow OD-08, and currency formatting follows OD-09 (all resolved 17 December 2026; see `PHASE0_DECISIONS.md`). Resolve each decision before implementing the items that depend on it (see `PHASE0_DECISIONS.md`).
+**Depends on:** the Phase 0 approval of currency and area-unit behaviour (§2), approved 17 December 2026. Types affected by OD-03 to OD-05 must follow those decisions, validation follows OD-07, room, occupant, and name limits follow OD-08, and currency formatting follows OD-09 (all resolved 17 December 2026; see `PHASE0_DECISIONS.md`). Resolve each decision before implementing the items that depend on it (see `PHASE0_DECISIONS.md`).
 
 - [ ] Define Calculation, Room, Occupant, Feature, and Allocation types.
 - [ ] Define the domain invariant checks as pure validator functions that boundary Zod schemas can call (OD-07). The Zod schemas themselves are boundary-owned and are added with the Phase 2 form tasks (FR-202 onward) and the Phase 3 persistence and import tasks (FR-301, FR-304).
 - [ ] Define domain errors and invariants.
 - [ ] Add currency metadata and amount parsing/formatting utilities (formatting in `src/domain/money/`, OD-09).
-- [ ] Add area-unit metadata.
+- [ ] Add area-unit metadata and area parsing/formatting utilities (formatting in `src/domain/area/`).
 
 ### FR-104 Calculation engine
 **Blocked:** do not start FR-104 until open decisions OD-01 to OD-05 are resolved (see `PHASE0_DECISIONS.md`). OD-03, OD-04 and OD-05 are resolved; OD-01 and OD-02 remain open.
