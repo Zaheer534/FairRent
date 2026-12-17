@@ -4,10 +4,10 @@ This archive contains the FairRent Phase 0 planning documents only. It contains 
 
 ## Files and placement
 
-Copy the contents of the `FairRent_Phase0` folder into the project path `D:\Projects\FairRent`:
+Copy the contents of the `FairRent_Phase0` folder into the project path `D:\zaheerData\FairRent`:
 
 - `CLAUDE.md` -> project root.
-- All files inside `docs\` -> `D:\Projects\FairRent\docs\`.
+- All files inside `docs\` -> `D:\zaheerData\FairRent\docs\`.
 
 The archive's folder layout already matches this placement.
 
@@ -27,6 +27,6 @@ The archive's folder layout already matches this placement.
 
 The maximum combined enabled feature weight of 0.80 (80.00%) is approved. The individual feature maximum is 0.50 (50.00%), and the current default enabled weights total 0.68 (68.00%).
 
-This approval does not authorize app-code generation. Resolve remaining Phase 0 approvals and explicitly approve Phase 1 before implementation begins.
+Phase 1 development was explicitly authorized on 17 December 2026 (D-016 in `PHASE0_DECISIONS.md`). That authorization does not approve the remaining open Phase 0 product and calculation decisions; resolve each before implementing work that depends on it.
 
 iOS release builds from a Windows development machine will require the agreed EAS/macOS build workflow; validate the selected build setup during the release-planning phase.

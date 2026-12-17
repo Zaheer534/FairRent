@@ -1,7 +1,7 @@
 # FairRent — Implementation Backlog and Roadmap
 
 **Status:** Phase 0 planning baseline  
-**Project path:** `D:\Projects\FairRent`  
+**Project path:** `D:\zaheerData\FairRent`\
 **Estimate basis:** One developer, approximately 2–3 focused hours per day
 
 ## 1. Delivery approach
@@ -37,11 +37,11 @@ Exit criteria:
 **Estimate:** 5–7 working days
 
 ### FR-101 Project bootstrap
-- [ ] Create Expo TypeScript app at `D:\Projects\FairRent`.
+- [ ] Create Expo TypeScript app at `D:\zaheerData\FairRent`.
 - [ ] Select supported Expo SDK and compatible package versions.
 - [ ] Configure strict TypeScript, linting, formatting, and path aliases.
 - [ ] Configure Expo Router.
-- [ ] Confirm app launches on iOS simulator and Android emulator/device.
+- [ ] Confirm app launches on iOS and on an Android emulator/device. On Windows, where the iOS simulator is unavailable, verify iOS initially on a physical iPhone with Expo Go; iOS release builds are validated later through EAS (Phase 5).
 - [ ] Add `CLAUDE.md` and documentation directory.
 
 ### FR-102 Design system foundation

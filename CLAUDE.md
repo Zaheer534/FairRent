@@ -4,7 +4,7 @@
 
 - Product: FairRent
 - Platforms: iOS and Android
-- Project path: `D:\Projects\FairRent`
+- Project path: `D:\zaheerData\FairRent`
 - Stack: React Native, Expo, TypeScript
 - Product direction: minimal, light, white/neutral surfaces with green accent
 - MVP: offline-first, local SQLite, no account/backend
@@ -130,4 +130,4 @@ Do not claim a test passed unless it was actually run and its result observed.
 
 ## 10. Current implementation status
 
-Phase 0 documentation is the current baseline. The 0.80 (80.00%) maximum combined enabled-feature-weight cap is an approved product decision. This does not by itself approve the entire Phase 0 specification or authorize implementation. No application implementation has been authorized by this document alone. Do not generate app code until the user explicitly approves Phase 1.
+Phase 0 documentation is the current baseline. The 0.80 (80.00%) maximum combined enabled-feature-weight cap is an approved product decision. Phase 1 development is explicitly authorized (D-016, 17 December 2026). This authorization covers Phase 1 work only. It does not approve unresolved product or calculation decisions: if a Phase 1 task depends on an open decision, report it and wait for a decision instead of guessing. Do not start Phase 2 or later work without explicit authorization.

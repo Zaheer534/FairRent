@@ -3,7 +3,7 @@
 **Status:** Phase 0 draft for approval  
 **Product:** FairRent  
 **Platforms:** iOS and Android  
-**Project path:** `D:\Projects\FairRent`  
+**Project path:** `D:\zaheerData\FairRent`\
 **Product type:** Offline-first mobile utility  
 **Version:** 1.0
 
@@ -193,7 +193,7 @@ The MVP is ready for release when:
 |---|---|
 | Platforms | iOS and Android |
 | Framework | React Native + Expo + TypeScript |
-| Project path | `D:\Projects\FairRent` |
+| Project path | `D:\zaheerData\FairRent` |
 | Visual direction | Minimal, light, white/neutral with green accent |
 | Occupancy | Multiple occupants per room |
 | Occupant allocation | Equal or custom split |

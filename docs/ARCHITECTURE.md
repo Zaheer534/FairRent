@@ -2,7 +2,7 @@
 
 **Status:** Phase 0 draft for approval  
 **Target:** iOS and Android  
-**Project path:** `D:\Projects\FairRent`
+**Project path:** `D:\zaheerData\FairRent`
 
 ## 1. Architecture objectives
 
@@ -215,6 +215,7 @@ Set a maximum import size of 1 MB. Reject unsupported schema versions and algori
 - Respect safe areas and keyboard insets.
 - Use platform-native share and document-picker behaviour.
 - Test both iOS and Android; do not assume a simulator result proves real-device behaviour.
+- Development currently happens on Windows, where the iOS simulator is unavailable. Use a physical iPhone running Expo Go, at a version that supports the project's Expo SDK, as the initial iOS verification route. Expo Go checks JavaScript and Expo-module behaviour only; it does not validate iOS release builds, which still require the EAS/macOS build workflow.
 
 ## 12. Future backend seam
 

@@ -9,7 +9,7 @@
 | ID | Decision | Approved value / direction |
 |---|---|---|
 | D-001 | Platforms | iOS and Android |
-| D-002 | Project path | `D:\Projects\FairRent` |
+| D-002 | Project path | `D:\zaheerData\FairRent` (corrected 17 December 2026 from the originally documented `D:\Projects\FairRent`) |
 | D-003 | App architecture | React Native + Expo + TypeScript |
 | D-004 | MVP storage | Local SQLite; offline-first; no account or backend |
 | D-005 | Occupancy | Multiple occupants per room |
@@ -23,6 +23,7 @@
 | D-013 | MVP sharing | User-initiated text summary and versioned JSON through native share sheet |
 | D-014 | Future collaboration | Deferred until after MVP validation |
 | D-015 | Application state management | **Redux Toolkit** (with React Redux) for global and transient UI/workflow state; replaces the earlier Zustand proposal. SQLite remains the source of truth for persisted data. Approved 17 December 2026. |
+| D-016 | Phase 1 development authorization | **Phase 1 development is explicitly authorized** (17 December 2026). This permits Phase 1 work only; it does not approve unresolved product or calculation decisions, which still require explicit decisions before the affected work is implemented. |
 
 ## Calculation constraints
 
@@ -46,4 +47,4 @@ This record does not claim that all product and technical specifications have be
 
 ## Phase gate
 
-No app code may be generated until the user explicitly approves Phase 1. Approval of D-009 alone is not Phase 1 authorization.
+Phase 1 was explicitly authorized on 17 December 2026 (D-016). That authorization does not approve the items listed under "Still requiring explicit Phase 0 approval" or any other unresolved product or calculation decision; resolve the relevant decision before implementing work that depends on it. Phase 2 and later phases still require their own explicit authorization.
