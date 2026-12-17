@@ -30,7 +30,18 @@ module.exports = defineConfig([
     ignores: ['dist/*', 'web-build/*', '.expo/*'],
   },
 
-  // Folder-to-folder boundaries (resolved file paths, so relative imports are covered).
+  // Resolve the tsconfig.json "paths" alias (@/* -> src/*) so the boundary rules below
+  // also apply to aliased imports. Merged with Expo's existing node resolver settings.
+  // The project path is relative to the directory ESLint runs from (the project root).
+  {
+    settings: {
+      'import/resolver': {
+        typescript: { project: './tsconfig.json' },
+      },
+    },
+  },
+
+  // Folder-to-folder boundaries (resolved file paths, so relative and alias imports are covered).
   {
     rules: {
       'import/no-restricted-paths': [
