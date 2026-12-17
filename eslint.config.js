@@ -16,6 +16,7 @@ const REACT_PACKAGES = [
 const EXPO_PACKAGES = ['expo', 'expo/*', 'expo-*', '@expo/*']; // includes expo-sqlite
 const REDUX_PACKAGES = ['@reduxjs/toolkit', '@reduxjs/toolkit/*', 'react-redux'];
 const SQLITE_PACKAGES = ['expo-sqlite', 'expo-sqlite/*'];
+const ZOD_PACKAGES = ['zod', 'zod/*']; // Zod schemas are boundary-owned (OD-07)
 
 const restrictPackages = (files, group, message) => ({
   files,
@@ -114,8 +115,8 @@ module.exports = defineConfig([
   // Package boundaries (match the import specifier, so they apply to any import form).
   restrictPackages(
     ['src/domain/**'],
-    [...REACT_PACKAGES, ...EXPO_PACKAGES, ...REDUX_PACKAGES],
-    'src/domain must stay pure TypeScript: no React, React Native, Expo, Redux, or SQLite (ARCHITECTURE §5.3).',
+    [...REACT_PACKAGES, ...EXPO_PACKAGES, ...REDUX_PACKAGES, ...ZOD_PACKAGES],
+    'src/domain must stay pure TypeScript: no React, React Native, Expo, Redux, SQLite, or Zod (ARCHITECTURE §5.3; Zod schemas are boundary-owned, OD-07).',
   ),
   restrictPackages(
     ['src/application/**'],

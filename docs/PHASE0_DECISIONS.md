@@ -58,7 +58,7 @@ These decisions were identified during the Phase 1 documentation review. Each on
 | OD-04 | Source of the feature list used by a calculation, and handling of unknown feature keys | FR-104; related FR-103 types and validation | **Resolved** 17 December 2026 (Option A; see below) |
 | OD-05 | Representation of calculation engine results (scores and shares beyond the safe integer range) | FR-104; related FR-103 types | **Resolved** 17 December 2026 (Option A; see below) |
 | OD-06 | Room percentage display (exact or rounded basis, and precision) | FR-205 results display | Open |
-| OD-07 | Location of Zod schemas | FR-103 | Open |
+| OD-07 | Location of Zod schemas | FR-103 | **Resolved** 17 December 2026 (Option B, boundary-owned schemas; see below) |
 | OD-08 | Maximum rooms, occupants per room, and name lengths | FR-103; FR-304 import validation | Open |
 | OD-09 | Location of currency formatting | FR-103 | Open |
 
@@ -66,7 +66,7 @@ FR-104 must not start until OD-01 to OD-05 are resolved. OD-03, OD-04 and OD-05 
 
 ### Resolved open decisions
 
-These decisions were approved by the user on 17 December 2026. They do not change calculation algorithm version 1 or its formula, and they preserve the existing calculation constraints above. They do not resolve any other open decision, do not authorize Phase 2 or later work, and do not unblock FR-103, which still depends on OD-07, OD-08 and OD-09.
+These decisions were approved by the user on 17 December 2026. They do not change calculation algorithm version 1 or its formula, and they preserve the existing calculation constraints above. They do not resolve any other open decision, do not authorize Phase 2 or later work, and do not unblock FR-103, which still depends on OD-08 and OD-09.
 
 **OD-04 — Feature-list source (Option A)**
 - Each calculation stores its own complete copy of the system-defined feature list.
@@ -92,6 +92,15 @@ These decisions were approved by the user on 17 December 2026. They do not chang
 - Convert BigInt values to decimal strings when serializing derived results for export.
 - BigInt values must never enter Redux state or Redux actions.
 - These are derived results, not persisted calculation inputs.
+
+**OD-07 — Zod schema location (Option B, boundary-owned schemas)**
+- Zod schemas live at the boundaries where data enters: form schemas in `src/features/<feature>/forms/`, import payload schemas in `src/sharing/`, and decoding of persisted rows in `src/db/`.
+- `src/domain/` stays pure TypeScript and does not import Zod. ESLint enforces this.
+- Business invariants are pure domain functions. Boundary schemas call them instead of re-implementing them.
+- Data enters domain logic only after it has been converted into domain types. Domain types are plain TypeScript, not inferred from Zod schemas.
+- FR-103 defines the pure domain validators; the Zod schemas are added with the Phase 2 form tasks and the Phase 3 persistence and import tasks.
+- Zod is not yet a project dependency. It is installed, with approval, when the first boundary schema is implemented, and its compatibility with the Expo SDK and Hermes is checked then.
+- If a schema is later needed by more than one boundary, its location is decided at that time.
 
 ## Phase gate
 
