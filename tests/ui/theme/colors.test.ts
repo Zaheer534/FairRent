@@ -37,8 +37,11 @@ describe('contrastRatio helper', () => {
 });
 
 describe('semantic colour contrast (WCAG AA, normal text)', () => {
-  // Every text colour AppText offers, on each surface it is expected to appear on.
-  // `border` is excluded: it is a decorative divider, not text or a control boundary.
+  // Every text colour AppText offers, on each surface it is expected to appear on, plus
+  // AppButton labels and spinners (accent on surface; textOnAccent on accent and on
+  // accentPressed; accentPressed on surface for the pressed secondary label).
+  // Excluded: `border` is a decorative divider, not text or a control boundary; and
+  // disabledText on disabledBackground, because WCAG 2.2 SC 1.4.3 exempts inactive controls.
   const textPairs: [ColorToken, ColorToken][] = [
     ['textPrimary', 'background'],
     ['textPrimary', 'surface'],
@@ -51,6 +54,8 @@ describe('semantic colour contrast (WCAG AA, normal text)', () => {
     ['success', 'background'],
     ['success', 'surface'],
     ['textOnAccent', 'accent'],
+    ['textOnAccent', 'accentPressed'],
+    ['accentPressed', 'surface'],
   ];
 
   it.each(textPairs)('%s on %s meets 4.5:1', (foreground, background) => {

@@ -6,10 +6,12 @@ export const palette = {
   neutral0: '#FFFFFF',
   neutral50: '#FAFAF7',
   neutral200: '#E3E5E1',
+  neutral500: '#6B726E',
   neutral600: '#5C635F',
   neutral900: '#1F2421',
   green600: '#0F7A4F',
   green700: '#0B6B43',
+  green800: '#0B5E3D',
   red600: '#B42318',
 } as const;
 
@@ -21,9 +23,13 @@ export const colors = {
   textPrimary: palette.neutral900,
   textSecondary: palette.neutral600,
   accent: palette.green600,
+  accentPressed: palette.green800,
   textOnAccent: palette.neutral0,
   error: palette.red600,
   success: palette.green700,
+  // Inactive controls. WCAG 2.2 SC 1.4.3 exempts inactive components from contrast minimums.
+  disabledBackground: palette.neutral200,
+  disabledText: palette.neutral500,
 } as const;
 
 export type ColorToken = keyof typeof colors;
