@@ -141,7 +141,7 @@ FairRent/
 └── tsconfig.json
 ```
 
-Until Expo Router is configured (FR-101), the Expo template's `index.ts` and `App.tsx` remain the app entry. The Expo Router task defines how the entry changes.
+Since FR-101d, the app entry is `expo-router/entry` (`package.json` `main`); the Expo template's `index.ts` and `App.tsx` were removed. Typed routes are enabled (`experiments.typedRoutes`): the Expo dev server generates `expo-env.d.ts` and `.expo/types/` (both git-ignored), and `tsconfig.json` includes them.
 
 ### 5.2 Folder responsibilities
 
