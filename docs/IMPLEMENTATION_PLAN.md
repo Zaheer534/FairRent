@@ -45,12 +45,12 @@ Exit criteria:
 - [ ] **FR-101b** Configure path aliases (keep to a small number).
 - [ ] **FR-101c** Set up the test foundation: Jest with the `jest-expo` preset, React Native Testing Library, the separate `tests/` directory, and the root `__mocks__/` directory for native/npm module mocks (ARCHITECTURE §5.7). This must be in place before FR-102 component tests and FR-104 domain tests.
 - [ ] **FR-101d** Configure Expo Router with thin route files and the native Stack header (ARCHITECTURE §5.6). This task defines how the template entry (`index.ts`/`App.tsx`) changes.
-- [ ] **FR-101e** Confirm app launches on iOS and on an Android emulator/device. On Windows, where the iOS simulator is unavailable, verify iOS initially on a physical iPhone with Expo Go; iOS release builds are validated later through EAS (Phase 5).
+- [ ] **FR-101e** Confirm app launches on iOS and on an Android emulator/device. On Windows, where the iOS simulator is unavailable, verify iOS initially on a physical iPhone with Expo Go; iOS release builds are validated later through EAS (Phase 5). (Android verified on the emulator with Expo Go 58.0.7, 17 December 2026, commit 7250836: the app launches, the native header shows "FairRent", and the placeholder renders inside AppScreen. iOS not yet verified.)
 
 ### FR-102 Design system foundation
 - [ ] Add static design tokens in `src/ui/theme/` for colour (raw palette and semantic names), typography, spacing, radius, and elevation (ARCHITECTURE §5.5).
 - [ ] Implement the four mandatory shared components in `src/ui/components/`: `AppText`, `AppScreen`, `AppButton`, and `AppTextInput`, using component-local `StyleSheet.create` and the tokens.
-- [ ] Confirm safe-area and font-scaling behaviour (font scaling stays enabled).
+- [ ] Confirm safe-area and font-scaling behaviour (font scaling stays enabled). (Safe-area and system-bar appearance verified on the Android emulator, 17 December 2026, commit 7250836. Not yet verified: the largest font size on Android, and iOS.)
 - [ ] Add accessibility conventions.
 - [ ] Add component tests in `tests/ui/` for each shared component built.
 

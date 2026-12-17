@@ -215,7 +215,7 @@ These boundaries refine the dependency rules in §3:
 - **Keyboard:** the built-in `KeyboardAvoidingView` with `behavior="padding"` on iOS and Android. It adds bottom padding equal to how much the keyboard overlaps the screen, which stays 0 if Android has already resized the window (`adjustResize`, edge-to-edge). iOS adjusts as the keyboard starts to move; Android adjusts after it has appeared, without animation. No keyboard library is used.
 - **Scrolling:** by default the content is a `ScrollView` with `keyboardShouldPersistTaps="handled"`, so buttons and inputs respond to a tap while the keyboard is open. Its content can grow (`flexGrow: 1`) to fill the screen. `scrollable={false}` renders a plain `View` with the same layout.
 - **Navigation stays outside:** `AppScreen` does not import Expo Router or React Navigation. A screen below the native header passes the header height as `keyboardVerticalOffset` (for example from `useHeaderHeight()`, which throws outside a screen with a header).
-- **Device verification:** Jest checks the configuration and simulated keyboard events only. Real safe-area insets, the top inset below the header, keyboard clearance, the header offset, and large font sizes must be checked on Android and iOS devices (FR-101e; IMPLEMENTATION_PLAN Phase 1 and Phase 4).
+- **Device verification:** Jest checks the configuration and simulated keyboard events only. Real safe-area insets, the top inset below the header, and large font sizes must be checked on Android and iOS devices (FR-101e; IMPLEMENTATION_PLAN Phase 1). Keyboard clearance and the header offset are checked on devices with the first form screen in Phase 2, and again in Phase 4.
 
 ### 5.5 Styling conventions
 
