@@ -61,24 +61,30 @@ Flatmates often divide rent equally even when rooms differ substantially in size
 ### P0 — required for first release
 
 **Calculation setup**
-- User can name a calculation.
+- User can name a calculation. The name is required (1–60 characters).
 - User can enter a positive total rent.
 - User can choose a supported currency.
 - User can choose an area unit for the calculation (square metres or square feet).
-- A calculation must contain at least one room.
+- A calculation must contain at least one room and at most 20 rooms.
 
 **Rooms**
 - User can add, edit, reorder, and remove rooms.
-- Each room has a name and positive area.
+- Each room has a required name (1–60 characters) and a positive area. Room names are not generated automatically.
 - Every enabled feature must have an explicit integer rating from 0 through 5 for every room; a rating of 0 means absent or not applicable. Disabled features do not contribute to the calculation.
 - Feature ratings use a documented 0–5 scale.
-- A room can contain one or more occupants.
+- A room can contain one to eight occupants.
 
 **Occupants**
 - User can add, rename, and remove occupants.
-- Occupant names are optional; labels such as “Person 1” are generated when omitted.
+- Occupant names are optional (at most 60 characters); labels such as “Person 1” are generated when omitted.
 - Each room supports equal or custom occupant allocation.
 - Custom shares must be positive integer basis-point values and total exactly 10,000 bps (100.00%).
+
+**Names and limits**
+- Calculation, room, and occupant names that contain line breaks or control characters are rejected, never silently cleaned. Valid names are then normalized to Unicode NFC and trimmed, and their length is counted in Unicode code points. Internal spaces are preserved.
+- Duplicate room names and duplicate occupant names are allowed.
+- The room, occupant, and name limits apply when creating and editing calculations and when importing them. Invalid imports are rejected, never truncated. See `PHASE0_DECISIONS.md` (OD-08) for the full rules.
+- If a later app version lowers a limit, existing calculations remain viewable and exportable, and their data is never silently deleted or truncated. Unrelated edits remain saveable, and editing an existing room or occupant does not require removing unrelated excess rooms or occupants. Changed fields must still satisfy the applicable current validation rules. Removing rooms and occupants is always allowed; adding rooms or occupants is blocked when the calculation or room is at or above the corresponding current maximum.
 
 **Feature weights**
 - User can enable or disable supported features.

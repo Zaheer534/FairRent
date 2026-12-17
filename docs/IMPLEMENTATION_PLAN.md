@@ -57,7 +57,7 @@ Exit criteria:
 `AppCard`, `AppEmptyState`, `AppErrorView`, and `AppLoader` are not mandatory FR-102 deliverables. Build each when it is first needed, with its component tests.
 
 ### FR-103 Domain types and validation
-**Depends on open decisions:** OD-08 (maximum rooms, occupants, and name lengths) and OD-09 (currency formatting location). Types affected by OD-03 to OD-05 must follow those decisions, and validation follows OD-07 (all resolved 17 December 2026; see `PHASE0_DECISIONS.md`). Resolve each decision before implementing the items that depend on it (see `PHASE0_DECISIONS.md`).
+**Depends on open decisions:** OD-09 (currency formatting location), and on the outstanding Phase 0 approval of currency and area-unit behaviour (§2). Types affected by OD-03 to OD-05 must follow those decisions, validation follows OD-07, and room, occupant, and name limits follow OD-08 (all resolved 17 December 2026; see `PHASE0_DECISIONS.md`). Resolve each decision before implementing the items that depend on it (see `PHASE0_DECISIONS.md`).
 
 - [ ] Define Calculation, Room, Occupant, Feature, and Allocation types.
 - [ ] Define the domain invariant checks as pure validator functions that boundary Zod schemas can call (OD-07). The Zod schemas themselves are boundary-owned and are added with the Phase 2 form tasks (FR-202 onward) and the Phase 3 persistence and import tasks (FR-301, FR-304).
@@ -162,7 +162,7 @@ Exit criteria:
 ### FR-304 Import
 - [ ] Select JSON document.
 - [ ] Enforce maximum file size.
-- [ ] Validate envelope, 1 MB size limit, schema/algorithm versions, all numeric bounds, enabled weight sum <= 8000 bps, and custom shares = 10000 bps.
+- [ ] Validate envelope, 1 MB size limit, schema/algorithm versions, all numeric bounds, enabled weight sum <= 8000 bps, custom shares = 10000 bps, and the OD-08 room, occupant, and name limits (reject; never truncate).
 - [ ] Recalculate from inputs while preserving the imported algorithm version.
 - [ ] Assign new local IDs; never overwrite; persist imported copy transactionally.
 - [ ] Add malformed/unsupported-file tests.

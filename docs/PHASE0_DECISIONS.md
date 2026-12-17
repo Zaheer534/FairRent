@@ -59,14 +59,14 @@ These decisions were identified during the Phase 1 documentation review. Each on
 | OD-05 | Representation of calculation engine results (scores and shares beyond the safe integer range) | FR-104; related FR-103 types | **Resolved** 17 December 2026 (Option A; see below) |
 | OD-06 | Room percentage display (exact or rounded basis, and precision) | FR-205 results display | Open |
 | OD-07 | Location of Zod schemas | FR-103 | **Resolved** 17 December 2026 (Option B, boundary-owned schemas; see below) |
-| OD-08 | Maximum rooms, occupants per room, and name lengths | FR-103; FR-304 import validation | Open |
+| OD-08 | Maximum rooms, occupants per room, and name lengths | FR-103; FR-304 import validation | **Resolved** 17 December 2026 (see below) |
 | OD-09 | Location of currency formatting | FR-103 | Open |
 
 FR-104 must not start until OD-01 to OD-05 are resolved. OD-03, OD-04 and OD-05 are resolved; OD-01 and OD-02 remain open.
 
 ### Resolved open decisions
 
-These decisions were approved by the user on 17 December 2026. They do not change calculation algorithm version 1 or its formula, and they preserve the existing calculation constraints above. They do not resolve any other open decision, do not authorize Phase 2 or later work, and do not unblock FR-103, which still depends on OD-08 and OD-09.
+These decisions were approved by the user on 17 December 2026. They do not change calculation algorithm version 1 or its formula, and they preserve the existing calculation constraints above. They do not resolve any other open decision, do not authorize Phase 2 or later work, and do not unblock FR-103, which still depends on OD-09 and on the outstanding Phase 0 approval of currency and area-unit behaviour.
 
 **OD-04 — Feature-list source (Option A)**
 - Each calculation stores its own complete copy of the system-defined feature list.
@@ -101,6 +101,48 @@ These decisions were approved by the user on 17 December 2026. They do not chang
 - FR-103 defines the pure domain validators; the Zod schemas are added with the Phase 2 form tasks and the Phase 3 persistence and import tasks.
 - Zod is not yet a project dependency. It is installed, with approval, when the first boundary schema is implemented, and its compatibility with the Expo SDK and Hermes is checked then.
 - If a schema is later needed by more than one boundary, its location is decided at that time.
+
+**OD-08 — Room, occupant, and name limits**
+
+These are product limits, not technical necessities.
+
+Limits:
+- At most 20 rooms per calculation.
+- At most 8 occupants per room.
+- Calculation name: required, 1–60 Unicode code points.
+- Room name: required, 1–60 Unicode code points.
+- Occupant name: optional, 0–60 Unicode code points. Empty occupant names are stored as `null`.
+
+Name rules, applied in this order:
+1. Reject line breaks and control characters. Normalization and trimming must not silently remove invalid characters.
+2. Normalize the remaining name to Unicode NFC.
+3. Trim permitted leading and trailing whitespace.
+4. Count Unicode code points, not UTF-16 code units, and enforce the applicable length limit.
+
+Also:
+- Preserve internal spaces.
+- Allow duplicate room names and duplicate occupant names. IDs determine identity.
+- Room names remain required. Do not generate default room names.
+- Occupant names remain optional. Display labels such as "Person 1" may be generated for unnamed occupants.
+
+Validation and persistence:
+- Apply the limits consistently to new calculations, adding rooms, adding occupants, editing names, and importing calculations.
+- Reject invalid imports. Never silently truncate names or discard excess rooms or occupants.
+- Enforce these rules through pure domain validation and the appropriate boundary schemas (OD-07).
+- Do not add SQLite maximum-length CHECK constraints. Keep the existing non-empty constraints.
+- Older app versions may reject imports that exceed their supported limits.
+- These limits are product validation rules and are not tied to `algorithmVersion`.
+- An area maximum is outside OD-08; none is introduced.
+
+Existing calculations when a future app version lowers a limit:
+- Existing calculations remain viewable and exportable.
+- Do not silently delete or truncate existing data.
+- When editing an existing calculation, validate changed fields on save. An unrelated edit must not force users to fix an older field that exceeds a newly lowered limit. If a changed field exceeds the current limit, require correction before saving.
+- Adding rooms is blocked when the calculation is already at or above the current room maximum.
+- Adding occupants is blocked when the room is already at or above the current occupant maximum.
+- Removing rooms and occupants is always allowed.
+- Unrelated edits remain saveable.
+- Editing an existing room or occupant does not require removing unrelated excess rooms or occupants.
 
 ## Phase gate
 

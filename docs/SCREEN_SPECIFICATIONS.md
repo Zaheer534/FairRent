@@ -72,7 +72,7 @@ Fields:
 - Area unit picker: square feet or square metres.
 
 Validation:
-- Name required after trimming.
+- Name required: 1–60 characters after trimming, following the name rules in §6.
 - Total rent positive and valid for currency precision.
 - Currency supported.
 - Area unit selected.
@@ -86,12 +86,12 @@ Actions:
 
 Elements:
 - List of room cards with name, area, area unit, and occupant count.
-- Add room action.
+- Add room action. At 20 rooms the action is unavailable, and the screen shows the reason (a calculation can have at most 20 rooms).
 - Edit, reorder, and remove controls.
 - Progress indicator if part of a multi-step wizard.
 
 Validation:
-- At least one room before proceeding.
+- At least one room and at most 20 rooms before proceeding.
 - Every room has a positive area and at least one occupant before calculation.
 
 Removal:
@@ -101,12 +101,12 @@ Removal:
 **Purpose:** Capture room area, features, and occupants.
 
 Fields:
-- Room name.
+- Room name: required, 1–60 characters, following the name rules in §6. Room names are not generated automatically.
 - Room area.
 - Feature rating controls (0–5) with labels and short explanations.
 - Occupant list.
-- Add/remove occupant.
-- Occupant names optional.
+- Add/remove occupant. At 8 occupants the add action is unavailable, and the screen shows the reason (a room can have at most 8 occupants).
+- Occupant names optional: 0–60 characters, following the name rules in §6. Unnamed occupants are shown with generated labels such as “Person 1”.
 
 Occupant allocation:
 - Equal split toggle/choice.
@@ -200,6 +200,7 @@ Elements:
 Rules:
 - Accept only documented FairRent JSON and explicitly supported schema versions; initial maximum file size is 1 MB.
 - Validate algorithm version, feature weights, room/occupant data, and custom shares before saving.
+- Reject files that exceed the room, occupant, or name limits (§6); never truncate names or drop rooms or occupants.
 - Generate new local IDs for the imported calculation and its children.
 - Never overwrite an existing calculation; import always creates a separate copy.
 - Preserve the imported algorithm version.
@@ -262,6 +263,9 @@ Use spacing, typography, radii, and elevation tokens rather than scattered liter
 ## 6. Interaction and validation requirements
 
 - Disable progression when required inputs are invalid; show the reason.
+- When an add action is unavailable because a limit has been reached (20 rooms per calculation, 8 occupants per room), show the reason.
+- If a later app version lowers a limit, an existing calculation at or above the new maximum stays viewable and exportable, and its data is never silently deleted or truncated. Add actions are unavailable (with the reason shown), removing rooms and occupants stays available, and unrelated edits can still be saved without removing excess rooms or occupants. Changed fields must still satisfy the applicable current validation rules (OD-08).
+- Name rules for calculation, room, and occupant names (OD-08), in this order: reject line breaks and control characters with an inline error, never silently removing them; normalize the name to Unicode NFC; trim permitted leading and trailing whitespace; then count Unicode code points, at most 60. Internal spaces are preserved; duplicate room and occupant names are allowed.
 - Preserve entered draft values when moving between steps.
 - Keyboard must not cover active fields or primary actions.
 - Confirm destructive actions.

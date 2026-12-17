@@ -262,6 +262,8 @@ Core concepts:
 
 Keep persisted entities separate from screen-specific view models. Do not put transient text-input strings into the durable domain model.
 
+The OD-08 product limits (at most 20 rooms per calculation, at most 8 occupants per room, and the calculation, room, and occupant name rules in `PHASE0_DECISIONS.md`) are enforced by pure domain validation functions in `src/domain/`. Boundary Zod schemas for forms and import call these functions (OD-07); `src/domain/` does not import Zod. The limits are product validation rules, not part of the calculation algorithm, and are not tied to `algorithmVersion`.
+
 ### Exact calculation representation
 
 - Feature weights are integer basis points; individual maximum is 5000 bps and the combined enabled maximum is 8000 bps.

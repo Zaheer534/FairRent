@@ -25,7 +25,7 @@
 | Column | Type | Constraints / meaning |
 |---|---|---|
 | `id` | TEXT | Primary key |
-| `name` | TEXT | Required, non-empty |
+| `name` | TEXT | Required, non-empty; 1–60 Unicode code points after NFC normalization and trimming (OD-08) |
 | `total_rent_minor` | INTEGER | Required, > 0 |
 | `currency_code` | TEXT | Required ISO 4217 code |
 | `currency_exponent` | INTEGER | Required, 0–3 and validated against currency metadata |
@@ -41,7 +41,7 @@
 |---|---|---|
 | `id` | TEXT | Primary key |
 | `calculation_id` | TEXT | FK to calculations, cascade delete |
-| `name` | TEXT | Required |
+| `name` | TEXT | Required, non-empty; 1–60 Unicode code points after NFC normalization and trimming (OD-08) |
 | `area_milliunits` | INTEGER | Required, > 0; thousandths of the calculation's area unit |
 | `sort_order` | INTEGER | Required, >= 0 |
 | `split_mode` | TEXT | `equal` or `custom` |
@@ -93,13 +93,15 @@ Every enabled feature must have an explicit rating for every room; a missing rat
 |---|---|---|
 | `id` | TEXT | Primary key |
 | `room_id` | TEXT | FK to rooms, cascade delete |
-| `display_name` | TEXT | Nullable; UI can display generated label |
+| `display_name` | TEXT | Nullable; 0–60 Unicode code points after NFC normalization and trimming, and an empty name is stored as `null` (OD-08); UI can display generated label |
 | `custom_share_bps` | INTEGER | Nullable for equal mode; 1 through 10000 in custom mode |
 | `sort_order` | INTEGER | Required, >= 0 |
 | `created_at` | TEXT | ISO 8601 UTC |
 | `updated_at` | TEXT | ISO 8601 UTC |
 
 In custom mode, every occupant must have a positive `custom_share_bps` and the sum for the room must equal 10,000. In equal mode, `custom_share_bps` is null. Validate this in the domain/application layer and within the transaction before commit.
+
+The OD-08 product limits — at most 20 rooms per calculation, at most 8 occupants per room, and the calculation, room, and occupant name rules — are validated in the domain/application layer before every transactional write. Schema version 1 deliberately adds no maximum-length or maximum-count CHECK constraints for them; the existing non-empty CHECK constraints remain.
 
 ### `app_settings`
 
@@ -224,6 +226,8 @@ MVP derives allocations from stored inputs and the recorded algorithm version. P
 - Selecting Save validates the complete draft and writes all changes in one transaction.
 - The original saved record remains intact if validation or persistence fails.
 - Duplicate creates a new calculation ID and new child IDs; it does not modify the source record.
+- Exception for the OD-08 limits: if a later app version lowers a limit, existing saved calculations remain viewable and exportable, and their data is never silently deleted or truncated. On Save, the OD-08 limits are checked only for changed fields; an unrelated edit does not require fixing an older field that exceeds a newly lowered limit. A changed field that exceeds the current limit must be corrected before saving.
+- Adding a room is blocked while the calculation is at or above the current room maximum, and adding an occupant is blocked while the room is at or above the current occupant maximum. Removing rooms and occupants is always allowed. Editing an existing room or occupant does not require removing unrelated excess rooms or occupants.
 
 ## 8. JSON import rules
 
@@ -231,6 +235,7 @@ MVP derives allocations from stored inputs and the recorded algorithm version. P
 - Initial maximum file size: 1 MB.
 - Validate the envelope, schema version, algorithm version, types, numeric ranges, feature keys, weight limits, room/occupant invariants, and custom share totals before persistence.
 - Reject unknown and duplicate feature keys (OD-04). Reject a missing rating for an enabled feature; accept a missing rating for a disabled feature and store it as 0 (OD-03).
+- Reject a calculation that breaks the OD-08 limits: more than 20 rooms, more than 8 occupants in a room, or an invalid calculation, room, or occupant name. Never silently truncate names or discard excess rooms or occupants. Older app versions may reject imports that exceed their supported limits.
 - Reject unsupported future schema versions. Support older versions only when an explicit migration decoder exists.
 - Preserve the imported `algorithmVersion`; do not silently upgrade historical calculation inputs to a newer algorithm.
 - Generate new local IDs for the imported calculation and all child records.

@@ -24,7 +24,7 @@
 ### Room
 - `areaMilliunits`: positive integer representing area in thousandths of the selected area unit. For example, `125.375 ft²` is stored as `125375`.
 - `features`: map of feature key to integer rating from 0 through 5. Every enabled feature must have an explicit rating for every room (OD-03).
-- `occupants`: one or more occupants.
+- `occupants`: one to eight occupants (the maximum is a product limit, OD-08).
 - `occupantSplitMode`: `equal` or `custom`.
 
 Area input may contain at most three decimal places in the selected unit. Reject additional precision rather than silently rounding it. All rooms in one calculation use the same area unit.
@@ -180,7 +180,7 @@ If Room A has two equal occupants, each pays PKR 17,704.92. If Room B has one oc
 
 Reject:
 - Total rent less than or equal to zero, or not representable as a safe supported integer minor-unit amount.
-- No rooms.
+- No rooms, or more than 20 rooms (OD-08).
 - Room area less than or equal to zero.
 - Area with more than three decimal places.
 - Mixed area units within one calculation.
@@ -190,9 +190,11 @@ Reject:
 - Unknown or duplicate feature keys (OD-04).
 - Feature weight outside integer range 0–5000 bps.
 - Combined enabled feature weight greater than 8000 bps.
-- A room with no occupants.
+- A room with no occupants, or more than 8 occupants (OD-08).
 - Custom shares that are not positive integers or do not total 10,000 bps.
 - A calculation whose total room score is zero.
+
+The room and occupant maximums, and the calculation, room, and occupant name rules in `PHASE0_DECISIONS.md` (OD-08), are product validation limits. They are not part of the allocation formula and are not tied to `algorithmVersion`. A saved calculation that exceeds a limit lowered by a later app version remains viewable and exportable (OD-08).
 
 Handle:
 - One room: it receives the full rent.
