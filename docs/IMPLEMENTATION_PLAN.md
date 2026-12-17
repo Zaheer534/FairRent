@@ -1,0 +1,222 @@
+# FairRent — Implementation Backlog and Roadmap
+
+**Status:** Phase 0 planning baseline  
+**Project path:** `D:\Projects\FairRent`  
+**Estimate basis:** One developer, approximately 2–3 focused hours per day
+
+## 1. Delivery approach
+
+Build in vertical slices. Each slice should have a working user-visible outcome, tests, and a reviewable diff. Do not ask an agent to generate the whole app in one task. Complete and approve each phase gate before moving forward.
+
+## 2. Phase 0 — Product and technical specification
+
+**Estimate:** 2–3 working days  
+**Status:** Documentation prepared; requires product approval.
+
+Tasks:
+- [ ] Approve PRD and MVP boundaries.
+- [x] Approve the maximum combined enabled feature weight: 0.80 (80%).
+- [ ] Approve the complete room scoring and occupant splitting model.
+- [ ] Approve default feature list and weights (current defaults total 0.68 / 68.00%).
+- [ ] Approve currency and area-unit behaviour.
+- [ ] Approve architecture and dependency rules.
+- [ ] Approve database schema.
+- [ ] Approve screen specifications and user flow.
+- [ ] Review CLAUDE.md development constraints.
+- [ ] Record open questions and decisions.
+
+Exit criteria:
+- No unresolved blocking product decisions.
+- Individual feature weight maximum is 0.50; enabled aggregate maximum is 0.80.
+- Calculation examples independently checked against exact integer allocation rules.
+- Schema DDL, migration policy, draft/save lifecycle, and import rules are consistent across documents.
+- Phase 1 backlog ready.
+
+## 3. Phase 1 — Foundation and domain engine
+
+**Estimate:** 5–7 working days
+
+### FR-101 Project bootstrap
+- [ ] Create Expo TypeScript app at `D:\Projects\FairRent`.
+- [ ] Select supported Expo SDK and compatible package versions.
+- [ ] Configure strict TypeScript, linting, formatting, and path aliases.
+- [ ] Configure Expo Router.
+- [ ] Confirm app launches on iOS simulator and Android emulator/device.
+- [ ] Add `CLAUDE.md` and documentation directory.
+
+### FR-102 Design system foundation
+- [ ] Add theme tokens for colour, typography, spacing, radius, and elevation.
+- [ ] Implement screen wrapper and common buttons/fields.
+- [ ] Confirm safe-area and font-scaling behaviour.
+- [ ] Add accessibility conventions.
+
+### FR-103 Domain types and validation
+- [ ] Define Calculation, Room, Occupant, Feature, and Allocation types.
+- [ ] Define Zod schemas at input boundaries.
+- [ ] Define domain errors and invariants.
+- [ ] Add currency metadata and amount parsing/formatting utilities.
+- [ ] Add area-unit metadata.
+
+### FR-104 Calculation engine
+- [ ] Implement feature premium calculation.
+- [ ] Implement room score calculation.
+- [ ] Implement room allocation.
+- [ ] Implement equal occupant split.
+- [ ] Implement custom occupant split in basis points.
+- [ ] Implement exact integer/BigInt largest-remainder rounding with deterministic stable-ID tie-breaks.
+- [ ] Enforce individual feature weight <= 5000 bps and enabled aggregate <= 8000 bps.
+- [ ] Store area as integer thousandths of the selected area unit.
+- [ ] Add algorithm version 1.
+- [ ] Add unit tests for normal, boundary, invalid, and rounding cases.
+
+**Phase 1 exit:** Domain tests pass; calculation engine has no UI or database imports.
+
+## 4. Phase 2 — Calculator workflow and UI
+
+**Estimate:** 8–12 working days
+
+### FR-201 Navigation and home
+- [ ] Implement tab navigation.
+- [ ] Implement home screen and empty state.
+- [ ] Add new calculation entry point.
+
+### FR-202 Rent setup
+- [ ] Calculation name.
+- [ ] Total rent amount.
+- [ ] Currency picker.
+- [ ] Area unit selection.
+- [ ] Validation and draft persistence across wizard steps.
+
+### FR-203 Room management
+- [ ] Add/edit/remove/reorder rooms.
+- [ ] Room name and area.
+- [ ] Feature rating controls.
+- [ ] Add/edit/remove occupants.
+- [ ] Equal/custom occupant split editor.
+- [ ] Validate custom shares to exactly 10,000 basis points.
+
+### FR-204 Feature configuration
+- [ ] Display feature definitions and defaults.
+- [ ] Enable/disable feature.
+- [ ] Adjust premium weight.
+- [ ] Enforce each feature weight <= 5000 bps and total enabled weight <= 8000 bps (80.00%).
+- [ ] Restore defaults.
+
+### FR-205 Results
+- [ ] Room allocation cards.
+- [ ] Occupant allocation rows.
+- [ ] Percentage and score breakdown.
+- [ ] Explain calculation and rounding.
+- [ ] Edit and save actions.
+
+**Phase 2 exit:** User can complete the full calculation workflow in memory on both platforms.
+
+## 5. Phase 3 — Persistence, history, and export/import
+
+**Estimate:** 4–6 working days
+
+### FR-301 SQLite
+- [ ] Add database initialization.
+- [ ] Use `PRAGMA user_version` as the single schema-version mechanism and add a migration runner.
+- [ ] Create tables and indexes, including `occupant_split_mode_default`.
+- [ ] Seed system feature definitions idempotently without overwriting saved calculation settings.
+- [ ] Implement repository interfaces and SQLite implementations.
+- [ ] Add transactional create/update/delete.
+- [ ] Add repository integration tests.
+
+### FR-302 History
+- [ ] Save calculation.
+- [ ] List history newest first.
+- [ ] Open calculation details.
+- [ ] Edit through an isolated draft; persist only after explicit Save.
+- [ ] Duplicate with new calculation and child IDs; delete with confirmation.
+- [ ] Verify persistence after app restart.
+
+### FR-303 Export
+- [ ] Define versioned JSON export schema.
+- [ ] Generate human-readable text summary.
+- [ ] Generate JSON file.
+- [ ] Invoke native share sheet.
+- [ ] Handle cancellation and failures.
+
+### FR-304 Import
+- [ ] Select JSON document.
+- [ ] Enforce maximum file size.
+- [ ] Validate envelope, 1 MB size limit, schema/algorithm versions, all numeric bounds, enabled weight sum <= 8000 bps, and custom shares = 10000 bps.
+- [ ] Recalculate from inputs while preserving the imported algorithm version.
+- [ ] Assign new local IDs; never overwrite; persist imported copy transactionally.
+- [ ] Add malformed/unsupported-file tests.
+
+**Phase 3 exit:** Saved data survives restarts; export/import round-trip tests pass.
+
+## 6. Phase 4 — QA and hardening
+
+**Estimate:** 4–6 working days
+
+- [ ] Domain unit test coverage for all calculation rules.
+- [ ] Integration tests for repository transactions and migrations.
+- [ ] Component tests for forms and validation.
+- [ ] Navigation workflow tests.
+- [ ] Verify all totals reconcile in minor units.
+- [ ] Test small/large screens and font scaling.
+- [ ] Test keyboard and safe-area behaviour.
+- [ ] Test export/import on iOS and Android.
+- [ ] Test app restart and interrupted operations.
+- [ ] Review privacy, permissions, and dependency footprint.
+- [ ] Resolve release-blocking bugs.
+
+**Phase 4 exit:** No known release-blocking defects; QA checklist signed off.
+
+## 7. Phase 5 — Store release
+
+**Estimate:** 3–5 working days, excluding review delays
+
+- [ ] Create app icon and splash assets.
+- [ ] Configure bundle identifier and Android application ID.
+- [ ] Configure EAS profiles.
+- [ ] Produce internal/test builds.
+- [ ] TestFlight distribution and feedback.
+- [ ] Google Play internal testing.
+- [ ] Prepare store screenshots and descriptions.
+- [ ] Publish privacy policy.
+- [ ] Complete store privacy/data-safety declarations accurately.
+- [ ] Submit production releases.
+- [ ] Monitor crashes and user feedback.
+
+## 8. Phase 6 — Post-MVP
+
+Potential scope, subject to user validation:
+- Supabase authentication and cloud backup.
+- Shared calculations and flatmate invitations.
+- Voting on feature weights.
+- Conflict handling and sync.
+- PDF export.
+- Templates and optional premium features.
+
+Do not begin Phase 6 before validating demand for collaboration and understanding the privacy implications.
+
+## 9. Task execution protocol for Claude Code
+
+For each task:
+1. Read `CLAUDE.md` and relevant docs.
+2. Inspect the current repository before proposing changes.
+3. State the intended files and implementation plan.
+4. Implement only the approved task.
+5. Add/update tests.
+6. Run targeted tests, typecheck, and lint as applicable.
+7. Report files changed, decisions, commands run, test results, and remaining risks.
+8. Do not commit or push unless explicitly instructed.
+
+## 10. Estimate summary
+
+| Phase | Estimate |
+|---|---:|
+| Phase 0 | 2–3 days |
+| Phase 1 | 5–7 days |
+| Phase 2 | 8–12 days |
+| Phase 3 | 4–6 days |
+| Phase 4 | 4–6 days |
+| Phase 5 | 3–5 days |
+| **MVP total** | **26–39 working days** |
+
+Estimates assume focused part-time work and do not include unpredictable App Store / Google Play review delays.

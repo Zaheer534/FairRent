@@ -1,0 +1,266 @@
+# FairRent — Screen Specifications
+
+**Visual direction:** Minimal, light, white/neutral surfaces with green accent  
+**Platforms:** iOS and Android  
+**Navigation:** Expo Router
+
+## 1. Design principles
+
+- Calm, practical, trustworthy utility rather than a finance dashboard.
+- Use white or near-white backgrounds, neutral text, subtle borders, and one restrained green accent.
+- Use clear typography and generous spacing.
+- Avoid excessive gradients, glass effects, decorative charts, and dense tables.
+- Make monetary values visually prominent and label currency explicitly.
+- Use the same design tokens on both platforms while respecting platform navigation and modal conventions.
+- Every form must have visible labels; placeholders are not labels.
+- Support screen readers, font scaling, and keyboard-safe layouts.
+
+## 2. Navigation map
+
+```text
+App
+├── Home
+│   └── New calculation
+│       ├── Rent details
+│       ├── Rooms
+│       │   └── Room details
+│       ├── Feature weights
+│       └── Results
+│           └── Save
+├── History
+│   └── Calculation details
+│       ├── Edit
+│       ├── Duplicate
+│       ├── Export summary
+│       └── Export JSON
+├── Import
+└── Settings
+    ├── Default currency
+    ├── Default area unit
+    └── About / Privacy
+```
+
+## 3. Screen requirements
+
+### 3.1 Home
+**Purpose:** Start a calculation and return to recent work.
+
+Elements:
+- FairRent title and concise explanatory subtitle.
+- Primary “New calculation” action.
+- Recent calculations list with name, date, currency, and total rent.
+- Empty state with a clear first-use action.
+- Secondary link to History.
+
+Actions:
+- Start new calculation.
+- Open recent calculation.
+- Navigate to history/settings.
+
+States:
+- First launch with no history.
+- Existing history.
+- Database load failure with retry.
+
+### 3.2 Rent details
+**Purpose:** Capture calculation-level inputs.
+
+Fields:
+- Calculation name.
+- Total rent amount.
+- Currency picker.
+- Area unit picker: square feet or square metres.
+
+Validation:
+- Name required after trimming.
+- Total rent positive and valid for currency precision.
+- Currency supported.
+- Area unit selected.
+
+Actions:
+- Continue to room setup.
+- Cancel/discard draft with confirmation if data has been entered.
+
+### 3.3 Rooms
+**Purpose:** Create and manage the rooms in the property.
+
+Elements:
+- List of room cards with name, area, area unit, and occupant count.
+- Add room action.
+- Edit, reorder, and remove controls.
+- Progress indicator if part of a multi-step wizard.
+
+Validation:
+- At least one room before proceeding.
+- Every room has a positive area and at least one occupant before calculation.
+
+Removal:
+- Confirm destructive removal if room contains occupants or ratings.
+
+### 3.4 Room details
+**Purpose:** Capture room area, features, and occupants.
+
+Fields:
+- Room name.
+- Room area.
+- Feature rating controls (0–5) with labels and short explanations.
+- Occupant list.
+- Add/remove occupant.
+- Occupant names optional.
+
+Occupant allocation:
+- Equal split toggle/choice.
+- Custom split editor showing each occupant percentage and live total.
+- Custom percentages must be positive and sum to exactly 100.00% (10,000 bps).
+- Show the running total and remaining percentage.
+- Do not silently normalise an invalid total.
+
+### 3.5 Feature weights
+**Purpose:** Set the importance of each enabled feature.
+
+Elements:
+- Feature name and explanation.
+- Enabled switch.
+- Weight control with numeric percentage.
+- Total enabled weight indicator, shown as a percentage with an 80.00% maximum.
+- Short explanation of how weights affect room scores.
+- Restore defaults action.
+
+Rules:
+- Each individual weight is 0.00%–50.00%, adjustable in 0.01 percentage-point increments.
+- The sum of enabled feature weights cannot exceed 80.00% (8000 bps).
+- Show the current enabled total, remaining capacity, and immediate validation feedback.
+- The default enabled weights total 68.00%.
+- The screen should not imply these weights are objective market valuations.
+
+### 3.6 Results
+**Purpose:** Explain the allocation and support save/export.
+
+Summary:
+- Total rent and currency.
+- Number of rooms and occupants.
+- Room allocation list sorted by user room order, not by price unless user chooses.
+
+Per-room card:
+- Room name.
+- Area and feature premium summary.
+- Score and percentage of total rent.
+- Allocated rent amount.
+- Occupant breakdown with each person's amount and split mode.
+
+Actions:
+- Save calculation.
+- Edit inputs.
+- Export readable summary.
+- Export JSON file.
+
+Explanation:
+- Show the formula in plain language or an expandable “How this was calculated” section.
+- Show that room allocation is calculated first and then divided among occupants.
+- Explain rounding so totals reconcile.
+
+### 3.7 History
+**Purpose:** Browse locally saved calculations.
+
+Elements:
+- Newest-first list.
+- Calculation name, date, total, currency, room count.
+- Empty state with New calculation action.
+- Optional search can be deferred.
+
+Actions:
+- Open details.
+- Duplicate.
+- Delete with confirmation.
+- Export.
+
+### 3.8 Calculation details
+**Purpose:** Reopen a saved calculation and inspect its result.
+
+Elements:
+- Same result breakdown as Results.
+- Saved date and algorithm version (can be in details/about section).
+- Edit, duplicate, export, delete actions.
+
+Editing:
+- Open a separate working draft; never mutate the saved record while the user edits.
+- Discarding the draft leaves the saved record unchanged.
+- Only an explicit Save action validates and writes the draft transactionally.
+- Preserve the original record if validation or persistence fails.
+
+### 3.9 Import
+**Purpose:** Import a FairRent JSON export.
+
+Elements:
+- Select file action.
+- Explain accepted FairRent JSON format.
+- Show imported calculation preview before saving.
+- Show validation errors in plain language.
+
+Rules:
+- Accept only documented FairRent JSON and explicitly supported schema versions; initial maximum file size is 1 MB.
+- Validate algorithm version, feature weights, room/occupant data, and custom shares before saving.
+- Generate new local IDs for the imported calculation and its children.
+- Never overwrite an existing calculation; import always creates a separate copy.
+- Preserve the imported algorithm version.
+
+### 3.10 Settings
+**Purpose:** Configure app defaults and show product information.
+
+MVP settings:
+- Default currency for new calculations.
+- Default area unit.
+- About FairRent.
+- Privacy statement: calculations stay on this device unless the user explicitly exports them.
+- App version.
+
+## 4. Shared components
+
+- `AppScreen`: safe-area and screen layout wrapper.
+- `ScreenHeader`: title and optional back/action controls.
+- `PrimaryButton`, `SecondaryButton`, `IconButton`.
+- `TextField`, `CurrencyAmountField`, `SelectField`.
+- `RoomCard`, `OccupantRow`, `FeatureRatingControl`.
+- `WeightSlider` or accessible stepper with numeric value.
+- `MoneyText`: currency-aware formatting.
+- `EmptyState`, `InlineError`, `ConfirmDialog`.
+- `CalculationBreakdown`.
+
+Components should be accessible and reusable, but avoid a generic component framework larger than the product requires.
+
+## 5. Visual tokens
+
+Initial direction (exact values to be tuned during implementation):
+- Background: warm off-white / very light neutral.
+- Surface: white.
+- Primary text: deep charcoal.
+- Secondary text: muted neutral.
+- Accent: restrained emerald/green.
+- Border: light neutral.
+- Error: accessible red.
+- Success: accessible green.
+
+Use spacing, typography, radii, and elevation tokens rather than scattered literal values. Avoid relying on colour alone to communicate status.
+
+## 6. Interaction and validation requirements
+
+- Disable progression when required inputs are invalid; show the reason.
+- Preserve entered draft values when moving between steps.
+- Keyboard must not cover active fields or primary actions.
+- Confirm destructive actions.
+- Show loading state for database and file operations.
+- Prevent duplicate taps during save/export.
+- Provide success/error feedback after the operation completes.
+- Support back navigation without unexpectedly discarding the draft.
+
+## 7. Platform QA notes
+
+Test on:
+- Small and large iPhone screens.
+- Current supported iOS versions selected at release planning.
+- Small and large Android phones.
+- Android gesture and three-button navigation.
+- Different font scaling settings.
+- Light mode.
+- Keyboard open on amount, room area, and custom percentage fields.
+- Native share sheet and document import on both platforms.
