@@ -34,7 +34,7 @@
 - Room area is represented in thousandths of the selected area unit.
 - Money is represented in integer currency minor units.
 - Largest-remainder allocation uses exact integer arithmetic and deterministic stable-ID tie-breaking.
-- Algorithm version 1 preserves the approved room scoring formula.
+- Algorithm version 1 preserves the approved room scoring formula (`CALCULATION_RULES.md` §4: `RoomScoreUnits_i = A_i × (50000 + Σ enabled wBps_j × r_ij)`). Approval of the complete room scoring and occupant splitting model (`IMPLEMENTATION_PLAN.md` §2) is still pending.
 
 ## Still requiring explicit Phase 0 approval
 
@@ -113,7 +113,7 @@ Limits:
 - Room name: required, 1–60 Unicode code points.
 - Occupant name: optional, 0–60 Unicode code points. Empty occupant names are stored as `null`.
 
-Name rules, applied in this order:
+Name rules, applied in this order (the exact character sets are defined in "Approved FR-103 scope and name-validation rules" below):
 1. Reject line breaks and control characters. Normalization and trimming must not silently remove invalid characters.
 2. Normalize the remaining name to Unicode NFC.
 3. Trim permitted leading and trailing whitespace.
@@ -192,6 +192,36 @@ Monetary display (OD-09 follow-ups):
 - Whether Hermes formats exact decimal-string input correctly must be verified; if it does not, the formatter formats the integer and fraction parts separately or uses the fallback.
 
 Still open: the locale and format of the readable text summary, and the app's UI language.
+
+### Approved FR-103 scope and name-validation rules
+
+Approved by the user on 17 December 2026. These decisions define the scope of FR-103 and the exact character rules for OD-08 name validation. They do not authorize FR-103 implementation, do not change algorithm version 1, and do not approve the default feature list, the database schema, or the screen specifications.
+
+Feature keys:
+- The six system feature keys `attached_bathroom`, `balcony`, `natural_light`, `air_conditioning`, `privacy` and `wardrobe` are approved as stable identifiers only. Their labels, default weights and default enabled states remain unapproved (`IMPLEMENTATION_PLAN.md` §2, "Approve default feature list and weights").
+- FR-103 validates three separate rules: every key in a calculation's feature list is one of the six system keys; a calculation's feature list contains no duplicate keys; and every room rating key exists in that calculation's stored feature list (OD-04). Checking rating keys against a calculation's own list does not replace the system-key check.
+
+Scope:
+- Region-derived default currency and area unit are excluded from FR-103. They are computed outside `src/domain/` (ARCHITECTURE §6). No plan task owns them yet, and the list of euro-area regions that map to EUR is not yet defined.
+- FR-103 owns the reusable pure domain validators for feature weights and area values. FR-104 and FR-204 call them rather than re-implementing their rules.
+- FR-103 creates 16 files: in `src/domain/`, `errors.ts`, `limits.ts`, `calculation/types.ts`, `calculation/allocationTypes.ts`, `numeric/parseDecimalInput.ts`, `money/currencies.ts`, `money/parseAmount.ts`, `money/formatMoney.ts`, `area/areaUnits.ts`, `area/parseArea.ts`, `area/formatArea.ts`, `names/validateName.ts`, `validation/features.ts`, `validation/occupants.ts` and `validation/calculation.ts`; and the test-data builder `tests/factories/calculation.ts`. Tests mirror these paths under `tests/domain/`. No separate `result.ts`.
+- The occupant share in `OccupantAllocation` is an exact fraction `{ numerator: bigint; denominator: bigint }` (OD-05).
+- The domain `Calculation` type includes its ID, name and ISO 8601 timestamps; it does not include `occupant_split_mode_default`, which is a UI default.
+- The money formatter throws a domain error for a negative amount; parsers and validators return results with validation issues.
+- Hermes device checks of `Intl` decimal-string formatting and `String.prototype.normalize('NFC')` are deferred to the first Phase 2 screen that uses them. Jest tests run on Node. No temporary test screen is created.
+
+Name validation (calculation, room and occupant names), applied in this order:
+1. Reject, with a validation error and without removing anything: control characters U+0000–U+001F and U+007F–U+009F (Unicode category Cc); U+2028 and U+2029 (categories Zl and Zp); unpaired UTF-16 surrogates; the embedding and override characters U+202A–U+202E; the isolate characters U+2066–U+2069; and the deprecated format characters U+206A–U+206F.
+2. Normalize to Unicode NFC.
+3. Trim leading and trailing characters from this explicit set of 18 code points: U+0020, U+00A0, U+1680, U+2000–U+200A, U+202F, U+205F, U+3000 (the Unicode 17.0 space separators) and U+FEFF. Do not rely on the engine's `String.prototype.trim()`. After step 1, this set equals what `trim()` removes in Node 24.
+4. Treat the name as blank if it is empty or every code point is in the BLANK set: the Unicode 17.0 Default_Ignorable_Code_Point ranges `00AD, 034F, 061C, 115F..1160, 17B4..17B5, 180B..180F, 200B..200F, 202A..202E, 2060..206F, 3164, FE00..FE0F, FEFF, FFA0, FFF0..FFF8, 1BCA0..1BCA3, 1D173..1D17A, E0000..E0FFF`; the 17 space separators listed in step 3; and U+2800 BRAILLE PATTERN BLANK. A blank calculation or room name fails with the same `required` error code as an empty name. A blank occupant name is stored as `null`.
+5. Count Unicode code points, including joiners and marks, and reject more than 60.
+
+Additional rules:
+- U+061C, U+200C, U+200D, U+200E and U+200F are explicitly allowed. Other format characters (category Cf) are not rejected, so Arabic, Persian, Urdu, Indic and emoji sequences are preserved. Most format characters are invisible and are in the BLANK set, so a name made only of them is blank.
+- The character sets are fixed tables in `src/domain/names/validateName.ts`. The implementation does not use regular-expression Unicode property escapes or `String.prototype.isWellFormed`, so Node and Hermes behave the same.
+- Updating the tables to a later Unicode version is a deliberate product-rule change. It is not tied to `algorithmVersion`.
+- Accepted limitations: a name made only of combining marks counts as visible; private-use and unassigned characters count as visible; characters that a font renders as blank, or that the device cannot display, cannot be detected.
 
 ## Phase gate
 

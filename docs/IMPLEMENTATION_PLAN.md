@@ -16,8 +16,8 @@ Build in vertical slices. Each slice should have a working user-visible outcome,
 Tasks:
 - [ ] Approve PRD and MVP boundaries.
 - [x] Approve the maximum combined enabled feature weight: 0.80 (80%).
-- [ ] Approve the complete room scoring and occupant splitting model.
-- [ ] Approve default feature list and weights (current defaults total 0.68 / 68.00%).
+- [ ] Approve the complete room scoring and occupant splitting model. (The room scoring formula is approved; see the calculation constraints in `PHASE0_DECISIONS.md`. Approval of the complete model in `CALCULATION_RULES.md` §4–§8, including occupant splitting, is still pending.)
+- [ ] Approve default feature list and weights (current defaults total 0.68 / 68.00%). (The six feature keys were approved as stable identifiers on 17 December 2026; labels, default weights and default enabled states remain unapproved.)
 - [x] Approve currency and area-unit behaviour (17 December 2026; see `PHASE0_DECISIONS.md` and `PHASE0_CURRENCY_AREA_OPTIONS.md`).
 - [x] Approve architecture and dependency rules (D-017, 17 December 2026).
 - [ ] Approve database schema.
@@ -41,10 +41,10 @@ Exit criteria:
 - [x] Select supported Expo SDK and compatible package versions (exact versions recorded in `package.json` and the lockfile).
 - [x] Enable strict TypeScript (`strict: true`, provided by the template).
 - [x] Add `CLAUDE.md` and documentation directory.
-- [ ] **FR-101a** Configure ESLint and Prettier. Where practical, add import-restriction rules for the boundaries in ARCHITECTURE §5.3 (for example, no React, React Native, Expo, Redux, or SQLite imports in `src/domain/`). Where practical, test each restriction against both relative imports and imports through the configured path aliases.
-- [ ] **FR-101b** Configure path aliases (keep to a small number).
-- [ ] **FR-101c** Set up the test foundation: Jest with the `jest-expo` preset, React Native Testing Library, the separate `tests/` directory, and the root `__mocks__/` directory for native/npm module mocks (ARCHITECTURE §5.7). This must be in place before FR-102 component tests and FR-104 domain tests.
-- [ ] **FR-101d** Configure Expo Router with thin route files and the native Stack header (ARCHITECTURE §5.6). This task defines how the template entry (`index.ts`/`App.tsx`) changes.
+- [x] **FR-101a** Configure ESLint and Prettier (commit `d42ab52`). Where practical, add import-restriction rules for the boundaries in ARCHITECTURE §5.3 (for example, no React, React Native, Expo, Redux, or SQLite imports in `src/domain/`). Where practical, test each restriction against both relative imports and imports through the configured path aliases.
+- [x] **FR-101b** Configure path aliases (keep to a small number). (Commit `2bb145f`.)
+- [x] **FR-101c** Set up the test foundation: Jest with the `jest-expo` preset, React Native Testing Library, the separate `tests/` directory, and the root `__mocks__/` directory for native/npm module mocks (ARCHITECTURE §5.7). This must be in place before FR-102 component tests and FR-104 domain tests. (Commit `76361b3`. The `__mocks__/` directory is created when first needed, by decision.)
+- [x] **FR-101d** Configure Expo Router with thin route files and the native Stack header (ARCHITECTURE §5.6). This task defines how the template entry (`index.ts`/`App.tsx`) changes. (Commit `6e0d71c`.)
 - [ ] **FR-101e** Confirm app launches on iOS and on an Android emulator/device. On Windows, where the iOS simulator is unavailable, verify iOS initially on a physical iPhone with Expo Go; iOS release builds are validated later through EAS (Phase 5). (Android verified on the emulator with Expo Go 58.0.7, 17 December 2026, commit 7250836: the app launches, the native header shows "FairRent", and the placeholder renders inside AppScreen. iOS not yet verified.)
 
 ### FR-102 Design system foundation
@@ -58,6 +58,8 @@ Exit criteria:
 
 ### FR-103 Domain types and validation
 **Depends on:** the Phase 0 approval of currency and area-unit behaviour (§2), approved 17 December 2026. Types affected by OD-03 to OD-05 must follow those decisions, validation follows OD-07, room, occupant, and name limits follow OD-08, and currency formatting follows OD-09 (all resolved 17 December 2026; see `PHASE0_DECISIONS.md`). Resolve each decision before implementing the items that depend on it (see `PHASE0_DECISIONS.md`).
+
+**Approved scope (17 December 2026):** see "Approved FR-103 scope and name-validation rules" in `PHASE0_DECISIONS.md` for the 16-file plan, the feature-key checks, the exact name-validation character rules, and the items excluded from FR-103 (region-derived defaults, feature labels and weights). FR-103 owns the reusable feature-weight and area validators; FR-104 and FR-204 call them rather than re-implementing their rules. Implementation of FR-103 still requires explicit authorization.
 
 - [ ] Define Calculation, Room, Occupant, Feature, and Allocation types.
 - [ ] Define the domain invariant checks as pure validator functions that boundary Zod schemas can call (OD-07). The Zod schemas themselves are boundary-owned and are added with the Phase 2 form tasks (FR-202 onward) and the Phase 3 persistence and import tasks (FR-301, FR-304).

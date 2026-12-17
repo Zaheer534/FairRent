@@ -162,7 +162,7 @@ Since FR-101d, the app entry is `expo-router/entry` (`package.json` `main`); the
 | `tests/` | Phase 1 onward (FR-101) | Separate automated test tree (§5.7) | `tests/domain/`, `tests/ui/`, `tests/factories/` | Production code |
 | `__mocks__/` | When first needed | Mocks for native and npm modules only | A mock for a native Expo module | Production code or test data builders (those go in `tests/factories/`) |
 
-Zod schemas are boundary-owned (OD-07, resolved 17 December 2026): form schemas live in `src/features/<feature>/forms/`, import payload schemas in `src/sharing/`, and decoding of persisted rows in `src/db/`. `src/domain/` does not import Zod; business invariants are pure domain functions that the schemas call. Where currency formatting lives is open decision OD-09 (see `PHASE0_DECISIONS.md`); this structure does not settle it.
+Zod schemas are boundary-owned (OD-07, resolved 17 December 2026): form schemas live in `src/features/<feature>/forms/`, import payload schemas in `src/sharing/`, and decoding of persisted rows in `src/db/`. `src/domain/` does not import Zod; business invariants are pure domain functions that the schemas call. Currency formatting is domain-owned in `src/domain/money/` (OD-09, resolved 17 December 2026; see §6).
 
 ### 5.3 Dependency boundaries
 
