@@ -215,6 +215,7 @@ Handle:
 - Parse user-entered decimal strings into minor units using currency-specific precision.
 - Reject excess fractional digits rather than silently rounding input.
 - Format display values using `Intl.NumberFormat` or a verified compatible implementation, with a tested fallback for supported runtimes.
+- Formatting is a pure domain function (OD-09). It converts minor units to an exact decimal string with integer or string arithmetic, never by floating-point division, and always uses the calculation's currency exponent for the number of decimal places rather than the runtime's `Intl` currency data. Amounts are labelled with the ISO 4217 currency code and formatted for the locale passed in.
 
 ## 10. Explanation shown to users
 

@@ -148,7 +148,7 @@ Since FR-101d, the app entry is `expo-router/entry` (`package.json` `main`); the
 | Folder | Phase | Responsibility | Examples | Must not contain |
 |---|---|---|---|---|
 | `app/` | Phase 1 (Router setup); screens Phase 2 | Thin Expo Router routes and layouts | A route file that renders a feature screen; the root `_layout.tsx` with app-level providers; Stack/Tabs configuration | Business logic, SQL, allocation formulas, large feature implementations |
-| `src/domain/` | Phase 1 (FR-103, FR-104) | Pure TypeScript business rules: types, money, area, features, calculation, domain errors | Amount and area parsing, feature-weight validation, largest-remainder allocator, calculator | React, React Native, Expo, Redux, SQLite, UI code, I/O |
+| `src/domain/` | Phase 1 (FR-103, FR-104) | Pure TypeScript business rules: types, money, area, features, calculation, domain errors | Amount and area parsing, money formatting (OD-09), feature-weight validation, largest-remainder allocator, calculator | React, React Native, Expo, Redux, SQLite, UI code, I/O |
 | `src/application/` | Created with the first use case (expected Phase 2–3) | Use cases and repository/exporter interfaces | `saveCalculation`, `listHistory`, `duplicateCalculation`; `CalculationRepository`, `SettingsRepository`, `CalculationExporter`, `CalculationImporter` interfaces | SQLite implementations, UI components, Redux reducers |
 | `src/features/` | Phase 2 | Feature-specific screens, components, forms, and hooks | `features/calculation/` with `screens/`, `components/` (`RoomCard`, `OccupantRow`), `forms/`, `hooks/` | Shared primitives, allocation formulas, direct SQLite access |
 | `src/ui/theme/` | Phase 1 (FR-102) | Design tokens: colours, spacing, radius, typography, elevation | Raw palette, semantic colour names, spacing scale, text variants | Component logic, feature-specific values |
@@ -174,7 +174,7 @@ These boundaries refine the dependency rules in §3:
 | `src/application/` | `src/domain/`, its own interfaces | `src/db/`, `src/sharing/`, `src/store/`, `src/features/`, `src/ui/`, `app/` |
 | `src/db/`, `src/sharing/` | `src/application/` interfaces, `src/domain/`, platform libraries | `src/features/`, `src/ui/`, `src/store/`, `app/` |
 | `src/store/` | `src/domain/` types and pure functions, `src/application/` use cases | `src/db/` and `src/sharing/` implementations directly, `src/features/`, `src/ui/`, `app/` |
-| `src/features/` | `src/application/`, `src/store/`, `src/ui/`, `src/hooks/`, `src/utils/`, `src/constants/`, `src/domain/` types and pure validation functions | `src/db/` and `src/sharing/` implementations directly, other features' internals; must not run allocation formulas itself |
+| `src/features/` | `src/application/`, `src/store/`, `src/ui/`, `src/hooks/`, `src/utils/`, `src/constants/`, `src/domain/` types, pure validation functions, and pure formatting functions (OD-09) | `src/db/` and `src/sharing/` implementations directly, other features' internals; must not run allocation formulas itself |
 | `src/ui/` | `src/ui/theme/`, `src/hooks/`, `src/utils/`, `src/constants/` | `src/features/`, `src/store/`, `src/db/`, `src/sharing/`, `src/application/`, business calculation logic |
 | `src/hooks/`, `src/utils/`, `src/constants/` | Each other and generic libraries | `src/features/`, `src/store/`, `src/db/`, `src/sharing/`, `src/application/` |
 | `app/` | `src/features/`, `src/ui/`, `src/store/` (root provider), `src/constants/` | `src/db/` and `src/sharing/` implementations directly |
@@ -263,6 +263,8 @@ Core concepts:
 Keep persisted entities separate from screen-specific view models. Do not put transient text-input strings into the durable domain model.
 
 The OD-08 product limits (at most 20 rooms per calculation, at most 8 occupants per room, and the calculation, room, and occupant name rules in `PHASE0_DECISIONS.md`) are enforced by pure domain validation functions in `src/domain/`. Boundary Zod schemas for forms and import call these functions (OD-07); `src/domain/` does not import Zod. The limits are product validation rules, not part of the calculation algorithm, and are not tied to `algorithmVersion`.
+
+Currency formatting is domain-owned (OD-09): pure functions in `src/domain/money/` take an integer minor-unit amount, the currency metadata, and an explicit locale, and label amounts with the ISO 4217 code. The device locale is read outside `src/domain/` and passed in. Shared `src/ui/` components cannot import `src/domain/`, so `AppMoneyText` receives an already formatted string from the screen.
 
 ### Exact calculation representation
 

@@ -60,13 +60,13 @@ These decisions were identified during the Phase 1 documentation review. Each on
 | OD-06 | Room percentage display (exact or rounded basis, and precision) | FR-205 results display | Open |
 | OD-07 | Location of Zod schemas | FR-103 | **Resolved** 17 December 2026 (Option B, boundary-owned schemas; see below) |
 | OD-08 | Maximum rooms, occupants per room, and name lengths | FR-103; FR-304 import validation | **Resolved** 17 December 2026 (see below) |
-| OD-09 | Location of currency formatting | FR-103 | Open |
+| OD-09 | Location of currency formatting | FR-103 | **Resolved** 17 December 2026 (Option A, domain-owned formatting; see below) |
 
 FR-104 must not start until OD-01 to OD-05 are resolved. OD-03, OD-04 and OD-05 are resolved; OD-01 and OD-02 remain open.
 
 ### Resolved open decisions
 
-These decisions were approved by the user on 17 December 2026. They do not change calculation algorithm version 1 or its formula, and they preserve the existing calculation constraints above. They do not resolve any other open decision, do not authorize Phase 2 or later work, and do not unblock FR-103, which still depends on OD-09 and on the outstanding Phase 0 approval of currency and area-unit behaviour.
+These decisions were approved by the user on 17 December 2026. They do not change calculation algorithm version 1 or its formula, and they preserve the existing calculation constraints above. They do not resolve any other open decision, do not authorize Phase 2 or later work, and do not unblock FR-103, which still depends on the outstanding Phase 0 approval of currency and area-unit behaviour.
 
 **OD-04 — Feature-list source (Option A)**
 - Each calculation stores its own complete copy of the system-defined feature list.
@@ -143,6 +143,23 @@ Existing calculations when a future app version lowers a limit:
 - Removing rooms and occupants is always allowed.
 - Unrelated edits remain saveable.
 - Editing an existing room or occupant does not require removing unrelated excess rooms or occupants.
+
+**OD-09 — Currency formatting location (Option A, domain-owned formatting)**
+- Currency formatting lives in `src/domain/money/`, alongside currency metadata and amount parsing.
+- The formatter takes an integer amount in minor units, the currency metadata (ISO 4217 code and exponent), and an explicit locale. It does not read device state.
+- Displayed amounts are labelled with the ISO 4217 currency code (for example, "PKR 60,000.00"), not a currency symbol.
+- Amounts are formatted for the device locale. The locale is read outside `src/domain/` and passed in. MVP reads it from the JavaScript runtime's default `Intl` locale; adding a localization dependency requires separate approval. Device behaviour on Hermes must be verified.
+- Minor units are converted to an exact decimal string with integer or string arithmetic, never by floating-point division by 10^exponent.
+- The number of decimal places always comes from FairRent's currency exponent, not from the runtime's `Intl` currency data, which can differ (for example, Node's ICU data formats PKR with no decimal places).
+- A tested fallback handles runtimes where `Intl` is unavailable or does not support the currency (CALCULATION_RULES §9).
+- Features may call pure domain formatting functions. Shared `src/ui/` components cannot import `src/domain/`, so `AppMoneyText` receives an already formatted string and accessibility label.
+- JSON export and import are unaffected: they carry integer minor units, not formatted text.
+
+Not decided by OD-09:
+- Whether displayed digits are always 0–9 or follow the locale's numbering system.
+- Which locale and format the readable text summary uses.
+- The exact output of the fallback formatter.
+- Currency input behaviour, including whether a locale decimal comma is accepted, remains part of the outstanding Phase 0 approval of currency and area-unit behaviour.
 
 ## Phase gate
 

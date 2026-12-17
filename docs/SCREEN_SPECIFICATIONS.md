@@ -230,7 +230,7 @@ Naming, placement, and import rules follow `ARCHITECTURE.md` §5.4.
 - `AppErrorView` (when first needed): error state with an actionable message and optional retry.
 - `AppLoader` (when first needed): loading indicator for database and file operations.
 - `AppCurrencyInput` (later): currency-aware amount field.
-- `AppMoneyText` (later): currency-aware amount display.
+- `AppMoneyText` (later): currency-aware amount display. It receives an already formatted string (ISO 4217 code, device locale) and an accessibility label from the screen; formatting itself is domain-owned (OD-09).
 
 `AppText`, `AppScreen`, `AppButton`, and `AppTextInput` are the mandatory FR-102 components.
 

@@ -140,7 +140,7 @@ Flatmates often divide rent equally even when rooms differ substantially in size
 
 MVP should ship with a curated currency list including PKR, INR, USD, GBP, EUR, AED, SAR, CAD, AUD, and BDT. The currency module should be data-driven so additional ISO 4217 currencies can be added without changing the calculation engine.
 
-No exchange-rate conversion is performed. Each calculation has exactly one currency. Store amounts as integer minor units using the currency's configured exponent (for example, two decimal places for PKR and USD; zero for JPY if later added). Formatting must use locale-aware currency formatting where supported.
+No exchange-rate conversion is performed. Each calculation has exactly one currency. Store amounts as integer minor units using the currency's configured exponent (for example, two decimal places for PKR and USD; zero for JPY if later added). Formatting must use locale-aware currency formatting where supported. Amounts are formatted for the device locale and labelled with the ISO 4217 currency code (for example, “PKR 60,000.00”) rather than a currency symbol (OD-09).
 
 ## 8. Calculation policy summary
 

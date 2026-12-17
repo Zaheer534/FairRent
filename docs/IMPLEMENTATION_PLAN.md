@@ -57,12 +57,12 @@ Exit criteria:
 `AppCard`, `AppEmptyState`, `AppErrorView`, and `AppLoader` are not mandatory FR-102 deliverables. Build each when it is first needed, with its component tests.
 
 ### FR-103 Domain types and validation
-**Depends on open decisions:** OD-09 (currency formatting location), and on the outstanding Phase 0 approval of currency and area-unit behaviour (§2). Types affected by OD-03 to OD-05 must follow those decisions, validation follows OD-07, and room, occupant, and name limits follow OD-08 (all resolved 17 December 2026; see `PHASE0_DECISIONS.md`). Resolve each decision before implementing the items that depend on it (see `PHASE0_DECISIONS.md`).
+**Depends on:** the outstanding Phase 0 approval of currency and area-unit behaviour (§2). Types affected by OD-03 to OD-05 must follow those decisions, validation follows OD-07, room, occupant, and name limits follow OD-08, and currency formatting follows OD-09 (all resolved 17 December 2026; see `PHASE0_DECISIONS.md`). Resolve each decision before implementing the items that depend on it (see `PHASE0_DECISIONS.md`).
 
 - [ ] Define Calculation, Room, Occupant, Feature, and Allocation types.
 - [ ] Define the domain invariant checks as pure validator functions that boundary Zod schemas can call (OD-07). The Zod schemas themselves are boundary-owned and are added with the Phase 2 form tasks (FR-202 onward) and the Phase 3 persistence and import tasks (FR-301, FR-304).
 - [ ] Define domain errors and invariants.
-- [ ] Add currency metadata and amount parsing/formatting utilities.
+- [ ] Add currency metadata and amount parsing/formatting utilities (formatting in `src/domain/money/`, OD-09).
 - [ ] Add area-unit metadata.
 
 ### FR-104 Calculation engine
