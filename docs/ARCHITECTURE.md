@@ -1,6 +1,6 @@
 # FairRent — Architecture Specification
 
-**Status:** Phase 0 draft for approval  
+**Status:** Architecture direction approved (D-017, 17 December 2026); open decisions are listed in `PHASE0_DECISIONS.md`\
 **Target:** iOS and Android  
 **Project path:** `D:\zaheerData\FairRent`
 
@@ -24,8 +24,8 @@
 | Database | Expo SQLite | Structured local data and migrations |
 | Validation | Zod | Forms, persistence boundaries, and import payloads |
 | Forms | React Hook Form | Form state and field validation |
-| UI | React Native primitives + internal design system | Minimal cross-platform visual language |
-| Tests | Jest + React Native Testing Library | Domain, use-case, repository, and component tests |
+| UI | React Native primitives + internal design system | Minimal cross-platform visual language; static design tokens (§5.5) |
+| Tests | Jest (`jest-expo` preset) + React Native Testing Library | Domain, use-case, repository, and component tests in a separate `tests/` tree (§5.7) |
 | Builds | EAS Build / Submit | iOS and Android build/release automation |
 | Formatting/linting | ESLint + Prettier | Enforce consistent code quality |
 
@@ -39,6 +39,8 @@ Use feature-oriented organization with four logical layers:
 2. **Application:** use cases, orchestration, application-facing interfaces.
 3. **Domain:** entities, value objects, validation invariants, allocation policies, calculation algorithms.
 4. **Infrastructure:** SQLite, repository implementations, file export/import, native share integration.
+
+Section 5 maps these layers to folders.
 
 ### Dependency rules
 
@@ -83,11 +85,15 @@ Use feature-oriented organization with four logical layers:
 5. Import use case assigns safe local identity and persists transactionally.
 6. UI shows success or a clear actionable validation error.
 
-## 5. Proposed repository structure
+## 5. Repository structure
+
+Approved 17 December 2026 (D-017, ADR-007). This is the **target** structure, not an instruction to create folders. Create a folder only when the implementation task that needs it begins. Add files and subfolders only when a real implementation responsibility requires them; do not create empty scaffolding or extra abstraction layers in advance.
+
+### 5.1 Target layout
 
 ```text
 FairRent/
-├── app/                          # Thin Expo Router routes
+├── app/                          # Expo Router routes and layouts only
 │   ├── _layout.tsx
 │   ├── (tabs)/
 │   │   ├── _layout.tsx
@@ -105,21 +111,115 @@ FairRent/
 │   │   └── [id].tsx
 │   └── import.tsx
 ├── src/
-│   ├── domain/                   # Pure TypeScript rules, types, calculator
-│   ├── db/                       # SQLite connection, migrations, queries
-│   ├── sharing/                  # Text summary and JSON import/export
-│   ├── store/                    # Redux Toolkit store, slices, typed hooks (draft/workflow state)
-│   └── ui/                       # Tokens, shared components, screen components
-├── docs/
-├── assets/
+│   ├── domain/                   # Pure TypeScript business rules            (Phase 1)
+│   ├── application/              # Use cases and repository/exporter interfaces
+│   ├── features/                 # Feature screens, components, forms, hooks (Phase 2)
+│   ├── ui/
+│   │   ├── theme/                # Design tokens                            (Phase 1)
+│   │   └── components/           # Shared App* components                   (Phase 1)
+│   ├── hooks/                    # Generic shared React hooks
+│   ├── utils/                    # Small generic helpers
+│   ├── constants/                # App-wide constants and types
+│   ├── store/                    # Redux Toolkit                            (Phase 2)
+│   ├── db/                       # SQLite                                   (Phase 3)
+│   └── sharing/                  # Export/import and share sheet            (Phase 3)
 ├── tests/
+│   ├── domain/
+│   ├── application/
+│   ├── store/
+│   ├── db/
+│   ├── sharing/
+│   ├── ui/
+│   ├── features/
+│   └── factories/                # Test data builders
+├── __mocks__/                    # Mocks for native and npm modules only
+├── assets/
+├── docs/
 ├── CLAUDE.md
 ├── app.json
 ├── package.json
 └── tsconfig.json
 ```
 
-This is the intended lean MVP structure. Add files and subfolders only when a real implementation responsibility requires them; do not create empty scaffolding or extra abstraction layers in advance.
+Until Expo Router is configured (FR-101), the Expo template's `index.ts` and `App.tsx` remain the app entry. The Expo Router task defines how the entry changes.
+
+### 5.2 Folder responsibilities
+
+| Folder | Phase | Responsibility | Examples | Must not contain |
+|---|---|---|---|---|
+| `app/` | Phase 1 (Router setup); screens Phase 2 | Thin Expo Router routes and layouts | A route file that renders a feature screen; the root `_layout.tsx` with app-level providers; Stack/Tabs configuration | Business logic, SQL, allocation formulas, large feature implementations |
+| `src/domain/` | Phase 1 (FR-103, FR-104) | Pure TypeScript business rules: types, money, area, features, calculation, domain errors | Amount and area parsing, feature-weight validation, largest-remainder allocator, calculator | React, React Native, Expo, Redux, SQLite, UI code, I/O |
+| `src/application/` | Created with the first use case (expected Phase 2–3) | Use cases and repository/exporter interfaces | `saveCalculation`, `listHistory`, `duplicateCalculation`; `CalculationRepository`, `SettingsRepository`, `CalculationExporter`, `CalculationImporter` interfaces | SQLite implementations, UI components, Redux reducers |
+| `src/features/` | Phase 2 | Feature-specific screens, components, forms, and hooks | `features/calculation/` with `screens/`, `components/` (`RoomCard`, `OccupantRow`), `forms/`, `hooks/` | Shared primitives, allocation formulas, direct SQLite access |
+| `src/ui/theme/` | Phase 1 (FR-102) | Design tokens: colours, spacing, radius, typography, elevation | Raw palette, semantic colour names, spacing scale, text variants | Component logic, feature-specific values |
+| `src/ui/components/` | Phase 1 (FR-102) | Shared, presentational, accessible UI components (§5.4) | `AppText`, `AppScreen`, `AppButton`, `AppTextInput` | Imports of feature code, Redux state, SQLite repositories, or business calculation logic |
+| `src/hooks/` | When first needed | Generic shared React hooks only | A keyboard-inset or previous-value hook | Feature-specific hooks (they belong in `src/features/<feature>/hooks/`) |
+| `src/utils/` | When first needed | Small generic helpers without business-specific logic | Exhaustiveness check, generic array helpers | Money, rent, or other business logic (that belongs in `src/domain/`) |
+| `src/constants/` | When first needed | App-wide constants and their types (`as const` objects with derived union types) | App metadata, UI limits | Calculation rules and constants (they stay in `src/domain/`), secrets |
+| `src/store/` | Phase 2 (FR-200) | Redux Toolkit store, slices, selectors, and typed Redux hooks (§7) | `configureStore`, calculation-draft slice, `useAppSelector` | Copies of persisted SQLite records, `BigInt` values, calculated allocations, SQL |
+| `src/db/` | Phase 3 (FR-301) | SQLite connection, migrations, and repository implementations | `PRAGMA user_version` migration runner, feature seeding, `SqliteCalculationRepository` | UI, Redux, allocation formulas |
+| `src/sharing/` | Phase 3 (FR-303, FR-304) | Export/import and share-sheet functionality | JSON export envelope, readable text summary, bounded import reader | Direct persistence (import saves through use cases), UI components |
+| `tests/` | Phase 1 onward (FR-101) | Separate automated test tree (§5.7) | `tests/domain/`, `tests/ui/`, `tests/factories/` | Production code |
+| `__mocks__/` | When first needed | Mocks for native and npm modules only | A mock for a native Expo module | Production code or test data builders (those go in `tests/factories/`) |
+
+Where Zod schemas live is open decision OD-07, and where currency formatting lives is open decision OD-09 (see `PHASE0_DECISIONS.md`). This structure does not settle either.
+
+### 5.3 Dependency boundaries
+
+These boundaries refine the dependency rules in §3:
+
+| Folder | May import | Must not import |
+|---|---|---|
+| `src/domain/` | Other `src/domain/` modules and standard JavaScript only | Everything else |
+| `src/application/` | `src/domain/`, its own interfaces | `src/db/`, `src/sharing/`, `src/store/`, `src/features/`, `src/ui/`, `app/` |
+| `src/db/`, `src/sharing/` | `src/application/` interfaces, `src/domain/`, platform libraries | `src/features/`, `src/ui/`, `src/store/`, `app/` |
+| `src/store/` | `src/domain/` types and pure functions, `src/application/` use cases | `src/db/` and `src/sharing/` implementations directly, `src/features/`, `src/ui/`, `app/` |
+| `src/features/` | `src/application/`, `src/store/`, `src/ui/`, `src/hooks/`, `src/utils/`, `src/constants/`, `src/domain/` types | `src/db/` and `src/sharing/` implementations directly, other features' internals; must not run allocation formulas itself |
+| `src/ui/` | `src/ui/theme/`, `src/hooks/`, `src/utils/`, `src/constants/` | `src/features/`, `src/store/`, `src/db/`, `src/sharing/`, `src/application/`, business calculation logic |
+| `src/hooks/`, `src/utils/`, `src/constants/` | Each other and generic libraries | `src/features/`, `src/store/`, `src/db/`, `src/sharing/`, `src/application/` |
+| `app/` | `src/features/`, `src/ui/`, `src/store/` (root provider), `src/constants/` | `src/db/` and `src/sharing/` implementations directly |
+
+### 5.4 Shared versus feature-specific components
+
+- **Shared components** live in `src/ui/components/` and use the `App` prefix. They are presentational and accessible, receive data through props, and must not import feature-specific code, Redux state, SQLite repositories, or business calculation logic.
+- **Initial shared components:** `AppText`, `AppScreen`, `AppButton`, and `AppTextInput` are the mandatory FR-102 components. `AppCard`, `AppEmptyState`, `AppErrorView`, and `AppLoader` are built when first needed. Later: `AppCurrencyInput` and `AppMoneyText`.
+- Icon-only buttons, pickers, inline errors, and destructive-action confirmations are required, but their implementation and any component names are decided when the relevant feature is designed.
+- **Feature-specific components** live in `src/features/<feature>/components/` and use descriptive names without the `App` prefix, for example `RoomCard`, `OccupantRow`, `FeatureRatingControl`, `WeightStepper`, and `CalculationBreakdown`. They may use feature hooks, Redux selectors, and use cases.
+- Prefer small, composable props over long lists of boolean configuration flags.
+- Move a component from a feature into `src/ui/components/` only when a second feature needs it and it can be made presentational.
+
+### 5.5 Styling conventions
+
+- Use **static design tokens** in `src/ui/theme/` for colours, spacing, radius, typography, and elevation. Keep these tokens centralized; do not scatter literal colours, sizes, or font values in components.
+- Define colours in two layers: a raw palette and semantic names (for example, primary text, surface, border, accent, error, success). Components use the semantic names only. This keeps the design system extensible: a future dark theme can map the same semantic names to different palette values.
+- Write styles with **component-local `StyleSheet.create`**, built from the tokens.
+- **Keep font scaling enabled.** Do not disable `allowFontScaling`; layouts must tolerate large text sizes.
+- Do not introduce a complex theme-provider system for the light-only MVP.
+- Do not communicate state using colour alone.
+
+### 5.6 Navigation conventions
+
+- Use Expo Router file-based routes in `app/`. Route files stay thin: they read route params, then render a feature screen from `src/features/`.
+- Use the **native Expo Router Stack header** initially for titles, back navigation, and header actions. Do not build a custom shared header component unless the design later requires one.
+- Do not recreate manually maintained route or navigation registries (lists of route strings, screen names, or navigator param lists kept in sync by hand). Use Expo Router's own route typing where available.
+- App-level providers are composed in the root `app/_layout.tsx`: the Redux provider from Phase 2 (FR-200) and SQLite initialization from Phase 3 (FR-301).
+
+### 5.7 Testing structure
+
+- Keep automated tests in the separate `tests/` directory, mirroring `src/`. Do not co-locate test files inside `src/`.
+- Use Jest with the `jest-expo` preset and React Native Testing Library. The test foundation is set up in FR-101, before FR-102 component tests and FR-104 domain tests.
+- Organize tests as **Given / When / Then** where practical.
+- Put reusable test-data builders in `tests/factories/`, and mocks for native and npm modules in the root `__mocks__/`.
+
+| Test folder | Covers | Phase |
+|---|---|---|
+| `tests/domain/` | Every calculation rule, rounding, reconciliation, validation failures | Phase 1 |
+| `tests/ui/` | Shared `App*` component tests | Phase 1 |
+| `tests/store/` | Reducers and selectors | Phase 2 |
+| `tests/features/` | Important forms, screens, and result displays | Phase 2 |
+| `tests/application/` | Use cases with test repositories | Phase 2–3 |
+| `tests/db/` | SQLite transactions, migrations, idempotent seeding | Phase 3 |
+| `tests/sharing/` | Export/import round trips, malformed and oversized payloads | Phase 3 |
 
 ## 6. Domain model boundaries
 
@@ -219,7 +319,7 @@ Set a maximum import size of 1 MB. Reject unsupported schema versions and algori
 
 ## 12. Future backend seam
 
-Phase 2 may add a remote repository implementation and sync orchestration. Keep local IDs, timestamps, schema versions, and repository boundaries suitable for later sync. Do not add user IDs, remote conflict logic, or Supabase dependencies to the MVP domain model unless a concrete requirement emerges.
+Post-MVP (Phase 6) work may add a remote repository implementation and sync orchestration. Keep local IDs, timestamps, schema versions, and repository boundaries suitable for later sync. Do not add user IDs, remote conflict logic, or Supabase dependencies to the MVP domain model unless a concrete requirement emerges.
 
 ## 13. Architecture decision records
 
@@ -250,3 +350,9 @@ Phase 2 may add a remote repository implementation and sync orchestration. Keep 
 **Decision:** Use Redux Toolkit, with the React Redux bindings, for global and transient UI/workflow state.\
 **Reason:** A standard, well-documented pattern for global state, typed hooks, and predictable state changes.\
 **Constraints:** SQLite remains the source of truth for persisted calculations and history. Redux holds only serializable, workflow-scoped state and must not duplicate persisted records unnecessarily. Domain code must not import Redux.
+
+### ADR-007: Feature-oriented structure and shared UI conventions
+**Status:** Approved, 17 December 2026 (D-017).\
+**Decision:** Adopt the repository structure, dependency boundaries, `App`-prefixed shared components, static design tokens with component-local styles, native Stack header, and separate `tests/` tree described in §5.\
+**Reason:** A review of the open-source Expensify React Native app identified patterns that suit FairRent: semantic colour tokens, typography variants, thin screens, pure validation helpers, separating presentational and data-connected components, and a separate test tree. FairRent adopts those patterns, not Expensify's technology choices (such as Onyx, its custom navigation registries, or its server-sync queue). It also avoids Expensify patterns that conflict with FairRent's requirements, such as disabling font scaling or converting money through floating-point numbers.\
+**Constraints:** The approved technology decisions in §2 are unchanged. This decision does not resolve open decisions OD-01 to OD-09 and does not authorize Phase 2 or later work.

@@ -216,14 +216,31 @@ MVP settings:
 
 ## 4. Shared components
 
-- `AppScreen`: safe-area and screen layout wrapper.
-- `ScreenHeader`: title and optional back/action controls.
-- `PrimaryButton`, `SecondaryButton`, `IconButton`.
-- `TextField`, `CurrencyAmountField`, `SelectField`.
+Naming, placement, and import rules follow `ARCHITECTURE.md` §5.4.
+
+### 4.1 Shared UI components (`src/ui/components/`, `App` prefix)
+
+- `AppText`: text with typography variants; font scaling stays enabled.
+- `AppScreen`: safe-area, keyboard-inset, and screen layout wrapper.
+- `AppButton`: primary and secondary variants, with loading and disabled states and protection against duplicate taps.
+- `AppTextInput`: text field with a visible label, optional hint, and inline field error.
+- `AppCard` (when first needed): surface container for card layouts such as room and result cards.
+- `AppEmptyState` (when first needed): empty state with an optional primary action.
+- `AppErrorView` (when first needed): error state with an actionable message and optional retry.
+- `AppLoader` (when first needed): loading indicator for database and file operations.
+- `AppCurrencyInput` (later): currency-aware amount field.
+- `AppMoneyText` (later): currency-aware amount display.
+
+`AppText`, `AppScreen`, `AppButton`, and `AppTextInput` are the mandatory FR-102 components.
+
+Screen titles and back/action controls use the native Expo Router Stack header initially; there is no shared header component for now.
+
+Icon-only buttons, select fields (currency and area-unit pickers), inline error messages, and destructive-action confirmations remain required (§3, §6, and `ARCHITECTURE.md` §11). Their implementation, including any component names, is decided when the relevant feature is designed. No confirmation mechanism has been chosen yet.
+
+### 4.2 Feature-specific components (`src/features/<feature>/components/`, no prefix)
+
 - `RoomCard`, `OccupantRow`, `FeatureRatingControl`.
-- `WeightSlider` or accessible stepper with numeric value.
-- `MoneyText`: currency-aware formatting.
-- `EmptyState`, `InlineError`, `ConfirmDialog`.
+- `WeightStepper`: accessible weight control with a numeric value (a stepper; an accessible slider remains acceptable).
 - `CalculationBreakdown`.
 
 Components should be accessible and reusable, but avoid a generic component framework larger than the product requires.

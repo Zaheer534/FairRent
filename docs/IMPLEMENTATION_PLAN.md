@@ -19,7 +19,7 @@ Tasks:
 - [ ] Approve the complete room scoring and occupant splitting model.
 - [ ] Approve default feature list and weights (current defaults total 0.68 / 68.00%).
 - [ ] Approve currency and area-unit behaviour.
-- [ ] Approve architecture and dependency rules.
+- [x] Approve architecture and dependency rules (D-017, 17 December 2026).
 - [ ] Approve database schema.
 - [ ] Approve screen specifications and user flow.
 - [ ] Review CLAUDE.md development constraints.
@@ -37,20 +37,28 @@ Exit criteria:
 **Estimate:** 5–7 working days
 
 ### FR-101 Project bootstrap
-- [ ] Create Expo TypeScript app at `D:\zaheerData\FairRent`.
-- [ ] Select supported Expo SDK and compatible package versions.
-- [ ] Configure strict TypeScript, linting, formatting, and path aliases.
-- [ ] Configure Expo Router.
-- [ ] Confirm app launches on iOS and on an Android emulator/device. On Windows, where the iOS simulator is unavailable, verify iOS initially on a physical iPhone with Expo Go; iOS release builds are validated later through EAS (Phase 5).
-- [ ] Add `CLAUDE.md` and documentation directory.
+- [x] Create Expo TypeScript app at `D:\zaheerData\FairRent` (Expo SDK 58, `blank-typescript` template).
+- [x] Select supported Expo SDK and compatible package versions (exact versions recorded in `package.json` and the lockfile).
+- [x] Enable strict TypeScript (`strict: true`, provided by the template).
+- [x] Add `CLAUDE.md` and documentation directory.
+- [ ] **FR-101a** Configure ESLint and Prettier. Where practical, add import-restriction rules for the boundaries in ARCHITECTURE §5.3 (for example, no React, React Native, Expo, Redux, or SQLite imports in `src/domain/`). Where practical, test each restriction against both relative imports and imports through the configured path aliases.
+- [ ] **FR-101b** Configure path aliases (keep to a small number).
+- [ ] **FR-101c** Set up the test foundation: Jest with the `jest-expo` preset, React Native Testing Library, the separate `tests/` directory, and the root `__mocks__/` directory for native/npm module mocks (ARCHITECTURE §5.7). This must be in place before FR-102 component tests and FR-104 domain tests.
+- [ ] **FR-101d** Configure Expo Router with thin route files and the native Stack header (ARCHITECTURE §5.6). This task defines how the template entry (`index.ts`/`App.tsx`) changes.
+- [ ] **FR-101e** Confirm app launches on iOS and on an Android emulator/device. On Windows, where the iOS simulator is unavailable, verify iOS initially on a physical iPhone with Expo Go; iOS release builds are validated later through EAS (Phase 5).
 
 ### FR-102 Design system foundation
-- [ ] Add theme tokens for colour, typography, spacing, radius, and elevation.
-- [ ] Implement screen wrapper and common buttons/fields.
-- [ ] Confirm safe-area and font-scaling behaviour.
+- [ ] Add static design tokens in `src/ui/theme/` for colour (raw palette and semantic names), typography, spacing, radius, and elevation (ARCHITECTURE §5.5).
+- [ ] Implement the four mandatory shared components in `src/ui/components/`: `AppText`, `AppScreen`, `AppButton`, and `AppTextInput`, using component-local `StyleSheet.create` and the tokens.
+- [ ] Confirm safe-area and font-scaling behaviour (font scaling stays enabled).
 - [ ] Add accessibility conventions.
+- [ ] Add component tests in `tests/ui/` for each shared component built.
+
+`AppCard`, `AppEmptyState`, `AppErrorView`, and `AppLoader` are not mandatory FR-102 deliverables. Build each when it is first needed, with its component tests.
 
 ### FR-103 Domain types and validation
+**Depends on open decisions:** OD-07 (Zod schema location), OD-08 (maximum rooms, occupants, and name lengths), and OD-09 (currency formatting location). Types affected by OD-03 to OD-05 must follow those decisions. Resolve each decision before implementing the items that depend on it (see `PHASE0_DECISIONS.md`).
+
 - [ ] Define Calculation, Room, Occupant, Feature, and Allocation types.
 - [ ] Define Zod schemas at input boundaries.
 - [ ] Define domain errors and invariants.
@@ -58,12 +66,14 @@ Exit criteria:
 - [ ] Add area-unit metadata.
 
 ### FR-104 Calculation engine
+**Blocked:** do not start FR-104 until open decisions OD-01 to OD-05 are resolved (see `PHASE0_DECISIONS.md`).
+
 - [ ] Implement feature premium calculation.
 - [ ] Implement room score calculation.
 - [ ] Implement room allocation.
 - [ ] Implement equal occupant split.
 - [ ] Implement custom occupant split in basis points.
-- [ ] Implement exact integer/BigInt largest-remainder rounding with deterministic stable-ID tie-breaks.
+- [ ] Implement exact integer/BigInt largest-remainder rounding with deterministic stable-ID tie-breaks (tie-break rule subject to OD-01 and OD-02).
 - [ ] Enforce individual feature weight <= 5000 bps and enabled aggregate <= 8000 bps.
 - [ ] Store area as integer thousandths of the selected area unit.
 - [ ] Add algorithm version 1.
@@ -115,7 +125,7 @@ Exit criteria:
 ### FR-205 Results
 - [ ] Room allocation cards.
 - [ ] Occupant allocation rows.
-- [ ] Percentage and score breakdown.
+- [ ] Percentage and score breakdown (room percentage display subject to OD-06).
 - [ ] Explain calculation and rounding.
 - [ ] Edit and save actions.
 

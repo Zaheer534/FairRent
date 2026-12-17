@@ -123,7 +123,7 @@ Flatmates often divide rent equally even when rooms differ substantially in size
 - Dark appearance.
 - App-level biometric lock.
 
-### Explicitly deferred to Phase 2+
+### Explicitly deferred to post-MVP (Phase 6)
 - Accounts and cloud backup.
 - Collaborative editing and voting.
 - Invitation links and shared live calculations.
