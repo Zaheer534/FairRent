@@ -26,12 +26,13 @@ If documentation conflicts, do not guess. Identify the conflict and ask for a de
 ## 3. Core engineering rules
 
 - Use TypeScript strict mode.
-- Keep domain logic pure and independent of React Native, Expo, Zustand, and SQLite.
+- Keep domain logic pure and independent of React Native, Expo, Redux Toolkit, and SQLite.
 - Never place rent formulas in screens, components, hooks, or route files.
 - Use application use cases to coordinate workflows.
 - Use repository interfaces; do not query SQLite directly from presentation code.
 - SQLite is the source of truth for saved calculations.
-- Zustand is for transient UI/workflow state, not a duplicate database.
+- Redux Toolkit is for global and transient UI/workflow state, not a duplicate database. Do not copy persisted SQLite records into Redux beyond what the current screen or workflow needs.
+- Keep Redux state serializable: store plain inputs (numbers, strings, booleans, IDs), not `BigInt` values, `Date` objects, class instances, or calculated allocation results. Derive results by calling domain/application code.
 - Validate external and persisted boundaries with Zod where appropriate.
 - Use integer minor units for money.
 - Store room area as integer thousandths of the selected area unit.

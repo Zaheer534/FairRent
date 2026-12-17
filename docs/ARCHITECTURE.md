@@ -20,7 +20,7 @@
 | Framework | React Native with Expo | Use Expo managed workflow unless a documented native requirement arises |
 | Language | TypeScript, strict mode | Avoid `any`; validate external data at runtime |
 | Navigation | Expo Router | Route files remain thin and delegate to feature screens |
-| State | Zustand | UI/workflow state only; SQLite remains source of truth for saved records |
+| State | Redux Toolkit (with React Redux bindings) | Global and transient UI/workflow state only; SQLite remains source of truth for saved records |
 | Database | Expo SQLite | Structured local data and migrations |
 | Validation | Zod | Forms, persistence boundaries, and import payloads |
 | Forms | React Hook Form | Form state and field validation |
@@ -42,7 +42,7 @@ Use feature-oriented organization with four logical layers:
 
 ### Dependency rules
 
-- Domain imports no React, React Native, Expo, Zustand, SQLite, or UI modules.
+- Domain imports no React, React Native, Expo, Redux Toolkit/React Redux, SQLite, or UI modules.
 - Application may depend on domain and its own interfaces.
 - Infrastructure implements application interfaces and may depend on platform libraries.
 - Presentation calls application use cases or feature hooks; it must not execute allocation formulas.
@@ -108,7 +108,7 @@ FairRent/
 │   ├── domain/                   # Pure TypeScript rules, types, calculator
 │   ├── db/                       # SQLite connection, migrations, queries
 │   ├── sharing/                  # Text summary and JSON import/export
-│   ├── store/                    # Transient draft/workflow state
+│   ├── store/                    # Redux Toolkit store, slices, typed hooks (draft/workflow state)
 │   └── ui/                       # Tokens, shared components, screen components
 ├── docs/
 ├── assets/
@@ -143,13 +143,30 @@ Keep persisted entities separate from screen-specific view models. Do not put tr
 
 ## 7. State management
 
-Use Zustand only for transient cross-screen workflow state, such as:
+Use Redux Toolkit for global application state and transient cross-screen workflow state, such as:
 - Current unsaved calculation draft. When editing a saved calculation, clone it into a separate draft; never write changes to SQLite until explicit Save.
 - Current wizard step.
 - Temporary UI preferences.
 - Pending import/export status.
 
-SQLite is the source of truth for saved calculations and settings that must survive restarts. Avoid duplicating the entire saved database in Zustand. Prefer selectors and small stores; do not create one global store for every concern.
+### Store setup and boundaries
+
+- Configure a single store with `configureStore` and provide it at the app root (the root layout once Expo Router is configured).
+- Split state into small, feature-focused slices created with `createSlice` (for example, a calculation-draft slice and an import/export-status slice). Add a slice only when a real workflow needs it; do not create empty slices in advance.
+- Export typed `RootState`/`AppDispatch` and typed `useAppDispatch`/`useAppSelector` hooks; do not use untyped `useSelector`/`useDispatch` in features.
+- Reducers update state only. They must not run allocation formulas, query SQLite, or perform file/share operations.
+- Workflows that load or save data (save, load history, duplicate, delete, export, import) call application use cases. Thunks may coordinate those use cases and record status in Redux, but persistence stays behind repository interfaces.
+- Keep the default serializability and immutability checks enabled. Store plain serializable inputs: money as integer minor units, area as integer milliunits, weights and shares as integer basis points, timestamps as ISO strings. Do not store `BigInt` values, `Date` objects, class instances, or functions.
+- Do not store calculated allocations in Redux. Derive them by calling the domain calculator (through a use case or memoised selector) from the current draft inputs.
+- Do not add Redux Persist or any other Redux-level persistence. Durable data is written to SQLite through use cases.
+
+### Relationship to SQLite
+
+SQLite is the source of truth for saved calculations, history, and settings that must survive restarts. Redux must not duplicate persisted SQLite records unnecessarily:
+- Do not mirror the whole calculations table or history list into Redux as a second database.
+- Load saved records through use cases when a screen needs them, and keep only what the current screen or workflow requires (for example, the active draft or an ID).
+- After a successful save, delete, or import, refresh from SQLite instead of patching a long-lived cached copy in Redux.
+- An editing draft is a deliberate, isolated copy. Discarding it leaves the saved SQLite record unchanged.
 
 ## 8. Persistence and repository contracts
 
@@ -226,3 +243,9 @@ Phase 2 may add a remote repository implementation and sync orchestration. Keep 
 ### ADR-005: Separate room and occupant allocation
 **Decision:** Calculate room-level rent first, then divide each room's amount among its occupants.  
 **Reason:** Avoids conflating room value with the number of people sharing it.
+
+### ADR-006: Redux Toolkit for application state
+**Status:** Approved, 17 December 2026; replaces the earlier Zustand proposal.\
+**Decision:** Use Redux Toolkit, with the React Redux bindings, for global and transient UI/workflow state.\
+**Reason:** A standard, well-documented pattern for global state, typed hooks, and predictable state changes.\
+**Constraints:** SQLite remains the source of truth for persisted calculations and history. Redux holds only serializable, workflow-scoped state and must not duplicate persisted records unnecessarily. Domain code must not import Redux.

@@ -75,6 +75,16 @@ Exit criteria:
 
 **Estimate:** 8–12 working days
 
+### FR-200 Application state foundation (Redux Toolkit)
+- [ ] Install `@reduxjs/toolkit` and `react-redux` at versions compatible with the project's Expo SDK and React version; record exact versions in `package.json` and the lockfile.
+- [ ] Configure a single store with `configureStore` in `src/store/`, keeping the default serializability and immutability checks enabled.
+- [ ] Export typed `RootState`, `AppDispatch`, `useAppDispatch`, and `useAppSelector`.
+- [ ] Provide the store at the app root (root layout).
+- [ ] Add the first feature slice only when a workflow needs it (expected: the calculation-draft slice for FR-202); do not create empty slices.
+- [ ] Keep Redux state serializable and workflow-scoped; do not mirror persisted SQLite records or store calculated allocations.
+- [ ] Add unit tests for reducers and selectors.
+- [ ] Confirm domain modules have no Redux imports.
+
 ### FR-201 Navigation and home
 - [ ] Implement tab navigation.
 - [ ] Implement home screen and empty state.
@@ -85,7 +95,7 @@ Exit criteria:
 - [ ] Total rent amount.
 - [ ] Currency picker.
 - [ ] Area unit selection.
-- [ ] Validation and draft persistence across wizard steps.
+- [ ] Validation and draft persistence across wizard steps (held in the Redux calculation-draft slice; not written to SQLite until explicit Save).
 
 ### FR-203 Room management
 - [ ] Add/edit/remove/reorder rooms.

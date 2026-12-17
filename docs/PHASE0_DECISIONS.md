@@ -22,6 +22,7 @@
 | D-012 | Currency | Multiple currencies; no FX conversion |
 | D-013 | MVP sharing | User-initiated text summary and versioned JSON through native share sheet |
 | D-014 | Future collaboration | Deferred until after MVP validation |
+| D-015 | Application state management | **Redux Toolkit** (with React Redux) for global and transient UI/workflow state; replaces the earlier Zustand proposal. SQLite remains the source of truth for persisted data. Approved 17 December 2026. |
 
 ## Calculation constraints
 
