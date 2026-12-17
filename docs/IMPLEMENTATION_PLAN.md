@@ -50,7 +50,7 @@ Exit criteria:
 ### FR-102 Design system foundation
 - [ ] Add static design tokens in `src/ui/theme/` for colour (raw palette and semantic names), typography, spacing, radius, and elevation (ARCHITECTURE §5.5).
 - [ ] Implement the four mandatory shared components in `src/ui/components/`: `AppText`, `AppScreen`, `AppButton`, and `AppTextInput`, using component-local `StyleSheet.create` and the tokens.
-- [ ] Confirm safe-area and font-scaling behaviour (font scaling stays enabled). (Safe-area and system-bar appearance verified on the Android emulator, 17 December 2026, commit 7250836. Not yet verified: the largest font size on Android, and iOS.)
+- [ ] Confirm safe-area and font-scaling behaviour (font scaling stays enabled). (Safe-area, system-bar appearance and the largest font size verified on the Android emulator, 17 December 2026, commit 7250836. iOS not yet verified.)
 - [ ] Add accessibility conventions.
 - [ ] Add component tests in `tests/ui/` for each shared component built.
 
