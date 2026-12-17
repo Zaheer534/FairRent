@@ -253,12 +253,12 @@ These boundaries refine the dependency rules in §3:
 ## 6. Domain model boundaries
 
 Core concepts:
-- `Calculation`: rent amount, currency, area unit, room collection, feature-weight configuration, algorithm version, timestamps.
+- `Calculation`: rent amount, currency, area unit, room collection, its own stored copy of the feature list with enabled flags and weights (OD-04), algorithm version, timestamps.
 - `Room`: name, integer `areaMilliunits` (thousandths of the selected unit), feature ratings, occupants, occupant allocation policy.
 - `Occupant`: optional display name and optional custom allocation share.
 - `FeatureDefinition`: stable key, display label, description, integer `defaultWeightBps`, enabled-by-default setting. Each weight is 0–5000 bps; enabled weights total at most 8000 bps.
-- `RoomAllocation`: room score, unrounded share, rounded amount in minor units.
-- `OccupantAllocation`: occupant share and rounded amount in minor units.
+- `RoomAllocation`: room score units (`bigint`), unrounded share as an exact fraction `{ numerator: bigint; denominator: bigint }`, and rounded amount in integer minor units (`number`, bounded by the validated total rent) (OD-05).
+- `OccupantAllocation`: occupant share and rounded amount in integer minor units (`number`) (OD-05).
 
 Keep persisted entities separate from screen-specific view models. Do not put transient text-input strings into the durable domain model.
 
@@ -267,6 +267,8 @@ Keep persisted entities separate from screen-specific view models. Do not put tr
 - Feature weights are integer basis points; individual maximum is 5000 bps and the combined enabled maximum is 8000 bps.
 - Room area is an integer count of thousandths of the selected area unit.
 - Calculate room score numerators and all allocation quotients/remainders with `BigInt`.
+- Do not convert intermediate BigInt values to Number during calculation (OD-05).
+- Allocation results are derived, not persisted calculation inputs. BigInt values must never enter Redux state or Redux actions (OD-05).
 - Do not use floating-point epsilon comparisons for largest-remainder ordering.
 - Use stable room/occupant IDs as deterministic tie-breakers.
 
@@ -324,7 +326,7 @@ Use a versioned envelope:
 - `calculation`: validated calculation input and relevant metadata.
 - `integrity`: optional checksum in a future version; not required for MVP.
 
-Export should include calculation inputs and algorithm version. Derived results may be included for convenience, but must be reproducible from the inputs. On import, validate and recalculate; do not blindly trust supplied derived totals.
+Export should include calculation inputs and algorithm version. Derived results may be included for convenience, but must be reproducible from the inputs; when they are serialized, BigInt values are written as decimal strings (OD-05). On import, validate and recalculate; do not blindly trust supplied derived totals.
 
 Set a maximum import size of 1 MB. Reject unsupported schema versions and algorithm versions unless an explicit decoder exists. Generate new local IDs for all imported records, never overwrite existing calculations, preserve the imported algorithm version, and persist the import transactionally. Imported text must be rendered as text, never as HTML or code.
 

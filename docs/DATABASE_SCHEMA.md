@@ -62,6 +62,8 @@
 
 Seed the MVP feature list from `CALCULATION_RULES.md`. Feature definitions are app-managed metadata. User-defined features are outside MVP scope.
 
+Each calculation stores its own complete copy of the system-defined feature list in `calculation_features` (OD-04). A new calculation copies the current system feature definitions, including default enabled flags and weights. Existing calculations use only their own stored feature list; later changes to system defaults must not alter them.
+
 ### `calculation_features`
 
 | Column | Type | Constraints / meaning |
@@ -82,6 +84,8 @@ The aggregate constraint `SUM(premium_weight_bps WHERE enabled = 1) <= 8000` is 
 | `feature_key` | TEXT | FK to feature_definitions |
 | `rating` | INTEGER | 0 through 5 |
 | `PRIMARY KEY` | — | (`room_id`, `feature_key`) |
+
+Every enabled feature must have an explicit rating for every room; a missing rating for an enabled feature is a validation error (OD-03). New rooms receive an explicit rating of 0 for every feature in the calculation. When a feature is enabled for an existing calculation, existing rooms receive an explicit rating of 0 for that feature.
 
 ### `occupants`
 
@@ -226,6 +230,7 @@ MVP derives allocations from stored inputs and the recorded algorithm version. P
 - Accept only the documented FairRent JSON format and explicitly supported schema versions.
 - Initial maximum file size: 1 MB.
 - Validate the envelope, schema version, algorithm version, types, numeric ranges, feature keys, weight limits, room/occupant invariants, and custom share totals before persistence.
+- Reject unknown and duplicate feature keys (OD-04). Reject a missing rating for an enabled feature; accept a missing rating for a disabled feature and store it as 0 (OD-03).
 - Reject unsupported future schema versions. Support older versions only when an explicit migration decoder exists.
 - Preserve the imported `algorithmVersion`; do not silently upgrade historical calculation inputs to a newer algorithm.
 - Generate new local IDs for the imported calculation and all child records.

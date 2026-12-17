@@ -57,7 +57,7 @@ Exit criteria:
 `AppCard`, `AppEmptyState`, `AppErrorView`, and `AppLoader` are not mandatory FR-102 deliverables. Build each when it is first needed, with its component tests.
 
 ### FR-103 Domain types and validation
-**Depends on open decisions:** OD-07 (Zod schema location), OD-08 (maximum rooms, occupants, and name lengths), and OD-09 (currency formatting location). Types affected by OD-03 to OD-05 must follow those decisions. Resolve each decision before implementing the items that depend on it (see `PHASE0_DECISIONS.md`).
+**Depends on open decisions:** OD-07 (Zod schema location), OD-08 (maximum rooms, occupants, and name lengths), and OD-09 (currency formatting location). Types affected by OD-03 to OD-05 must follow those decisions (resolved 17 December 2026; see `PHASE0_DECISIONS.md`). Resolve each decision before implementing the items that depend on it (see `PHASE0_DECISIONS.md`).
 
 - [ ] Define Calculation, Room, Occupant, Feature, and Allocation types.
 - [ ] Define Zod schemas at input boundaries.
@@ -66,7 +66,7 @@ Exit criteria:
 - [ ] Add area-unit metadata.
 
 ### FR-104 Calculation engine
-**Blocked:** do not start FR-104 until open decisions OD-01 to OD-05 are resolved (see `PHASE0_DECISIONS.md`).
+**Blocked:** do not start FR-104 until open decisions OD-01 to OD-05 are resolved (see `PHASE0_DECISIONS.md`). OD-03, OD-04 and OD-05 are resolved; OD-01 and OD-02 remain open.
 
 - [ ] Implement feature premium calculation.
 - [ ] Implement room score calculation.

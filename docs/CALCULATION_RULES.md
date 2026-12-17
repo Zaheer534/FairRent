@@ -23,7 +23,7 @@
 
 ### Room
 - `areaMilliunits`: positive integer representing area in thousandths of the selected area unit. For example, `125.375 ft²` is stored as `125375`.
-- `features`: map of feature key to integer rating from 0 through 5.
+- `features`: map of feature key to integer rating from 0 through 5. Every enabled feature must have an explicit rating for every room (OD-03).
 - `occupants`: one or more occupants.
 - `occupantSplitMode`: `equal` or `custom`.
 
@@ -33,6 +33,10 @@ Area input may contain at most three decimal places in the selected unit. Reject
 - `enabled`: boolean.
 - `premiumWeightBps`: integer from `0` through `5000` (0.00% through 50.00%).
 - `rating`: integer from 0 through 5 for each room.
+
+Each calculation stores its own complete copy of the system-defined feature list (OD-04). A new calculation copies the current system feature definitions, including default enabled flags and weights. Existing calculations use only their own stored feature list; later changes to system defaults must not alter them. User-defined features remain out of MVP scope.
+
+New rooms receive an explicit rating of 0 for every feature in the calculation. When a feature is enabled for an existing calculation, existing rooms receive an explicit rating of 0 for that feature (OD-03).
 
 Rating interpretation:
 - 0 = absent / not applicable.
@@ -182,6 +186,8 @@ Reject:
 - Mixed area units within one calculation.
 - Missing or unsupported currency, or invalid currency exponent.
 - Feature rating outside integer range 0–5.
+- A missing rating for an enabled feature (OD-03).
+- Unknown or duplicate feature keys (OD-04).
 - Feature weight outside integer range 0–5000 bps.
 - Combined enabled feature weight greater than 8000 bps.
 - A room with no occupants.

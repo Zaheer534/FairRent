@@ -48,21 +48,50 @@ This record does not claim that all product and technical specifications have be
 
 ## Open decisions (OD-01 to OD-09)
 
-These decisions were identified during the Phase 1 documentation review. They are unresolved and must be decided by the user before the work that depends on them begins. The identifiers OD-01 to OD-09 are a separate series from the historical confirmed decisions D-001 to D-017.
+These decisions were identified during the Phase 1 documentation review. Each one must be decided by the user before the work that depends on them begins; those still marked **Open** are unresolved. The identifiers OD-01 to OD-09 are a separate series from the historical confirmed decisions D-001 to D-017.
 
-| ID | Open decision | Blocks |
-|---|---|---|
-| OD-01 | Rounding tie-break that stays stable when import or duplicate assigns new IDs | FR-104 |
-| OD-02 | Deterministic ID comparison used for tie-breaking | FR-104 |
-| OD-03 | Behaviour when an enabled feature has no rating for a room | FR-104; related FR-103 types and validation |
-| OD-04 | Source of the feature list used by a calculation, and handling of unknown feature keys | FR-104; related FR-103 types and validation |
-| OD-05 | Representation of calculation engine results (scores and shares beyond the safe integer range) | FR-104; related FR-103 types |
-| OD-06 | Room percentage display (exact or rounded basis, and precision) | FR-205 results display |
-| OD-07 | Location of Zod schemas | FR-103 |
-| OD-08 | Maximum rooms, occupants per room, and name lengths | FR-103; FR-304 import validation |
-| OD-09 | Location of currency formatting | FR-103 |
+| ID | Open decision | Blocks | Status |
+|---|---|---|---|
+| OD-01 | Rounding tie-break that stays stable when import or duplicate assigns new IDs | FR-104 | Open |
+| OD-02 | Deterministic ID comparison used for tie-breaking | FR-104 | Open |
+| OD-03 | Behaviour when an enabled feature has no rating for a room | FR-104; related FR-103 types and validation | **Resolved** 17 December 2026 (Option C; see below) |
+| OD-04 | Source of the feature list used by a calculation, and handling of unknown feature keys | FR-104; related FR-103 types and validation | **Resolved** 17 December 2026 (Option A; see below) |
+| OD-05 | Representation of calculation engine results (scores and shares beyond the safe integer range) | FR-104; related FR-103 types | **Resolved** 17 December 2026 (Option A; see below) |
+| OD-06 | Room percentage display (exact or rounded basis, and precision) | FR-205 results display | Open |
+| OD-07 | Location of Zod schemas | FR-103 | Open |
+| OD-08 | Maximum rooms, occupants per room, and name lengths | FR-103; FR-304 import validation | Open |
+| OD-09 | Location of currency formatting | FR-103 | Open |
 
-FR-104 must not start until OD-01 to OD-05 are resolved.
+FR-104 must not start until OD-01 to OD-05 are resolved. OD-03, OD-04 and OD-05 are resolved; OD-01 and OD-02 remain open.
+
+### Resolved open decisions
+
+These decisions were approved by the user on 17 December 2026. They do not change calculation algorithm version 1 or its formula, and they preserve the existing calculation constraints above. They do not resolve any other open decision, do not authorize Phase 2 or later work, and do not unblock FR-103, which still depends on OD-07, OD-08 and OD-09.
+
+**OD-04 — Feature-list source (Option A)**
+- Each calculation stores its own complete copy of the system-defined feature list.
+- A new calculation copies the current system feature definitions, including default enabled flags and weights.
+- Existing calculations use only their own stored feature list. Later changes to system defaults must not alter existing calculations.
+- Unknown and duplicate feature keys are rejected, including during import.
+- User-defined features remain out of MVP scope.
+
+**OD-03 — Missing feature rating (Option C)**
+- Every enabled feature must have an explicit rating for every room.
+- Missing ratings for enabled features are validation errors.
+- New rooms receive an explicit rating of 0 for every feature in the calculation.
+- When a feature is enabled for an existing calculation, existing rooms receive an explicit rating of 0 for that feature.
+- During import, a missing rating for a disabled feature is accepted and stored as 0.
+- Unknown feature keys remain rejected.
+- Disabled features do not contribute to calculations, regardless of stored rating.
+
+**OD-05 — Calculation result shape (Option A)**
+- Final allocated money amounts use JavaScript `number` values in integer minor units, bounded by the validated total rent.
+- Room score units use `bigint`.
+- Unrounded shares use exact fractions: `{ numerator: bigint; denominator: bigint }`.
+- Do not convert intermediate BigInt values to Number during calculation.
+- Convert BigInt values to decimal strings when serializing derived results for export.
+- BigInt values must never enter Redux state or Redux actions.
+- These are derived results, not persisted calculation inputs.
 
 ## Phase gate
 

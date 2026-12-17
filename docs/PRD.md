@@ -70,7 +70,7 @@ Flatmates often divide rent equally even when rooms differ substantially in size
 **Rooms**
 - User can add, edit, reorder, and remove rooms.
 - Each room has a name and positive area.
-- Each room can have zero or more feature ratings.
+- Every enabled feature must have an explicit integer rating from 0 through 5 for every room; a rating of 0 means absent or not applicable. Disabled features do not contribute to the calculation.
 - Feature ratings use a documented 0–5 scale.
 - A room can contain one or more occupants.
 
