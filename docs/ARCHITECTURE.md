@@ -206,6 +206,17 @@ These boundaries refine the dependency rules in §3:
 - **D5 Error announcements:** after render, the component announces an error that appears or whose message changes after mount, using `AccessibilityInfo.announceForAccessibilityWithOptions(…, { queue: true })` (queued on iOS; Android announces without options). An error present at mount is not announced. Re-renders with the same error and clearing the error do not announce. There is no Android live region. The component does not manage form-level focus; feature screens move focus to the first invalid field after submission.
 - **D6 Screen readers:** the input's accessible name is the label, followed by the error when there is one (for example "Total rent. Error: Enter an amount."). The error is in the name because users can turn spoken hints off. `accessibilityHint` holds only the optional hint text. The visible label, hint and error texts are hidden from screen readers so they are not read twice; the input itself stays accessible.
 
+#### `AppScreen` (FR-102d decisions, approved 17 December 2026)
+
+- **Responsibility:** the layout wrapper for every screen. It handles safe areas, keyboard avoidance and the content area (`colors.background`, `spacing.lg` padding). It does not render headers, footers, or loading, error or empty states.
+- **API:** `children` (required); `scrollable` (default `true`); `edges` (`readonly Edge[]` from `react-native-safe-area-context`, default all four); `keyboardVerticalOffset` (default `0`); `testID`. It does not accept `style`. When `testID` is set, the keyboard area and the content get `<testID>-keyboard` and `<testID>-content`.
+- **Structure:** `SafeAreaView` (from `react-native-safe-area-context`) → `KeyboardAvoidingView` → `ScrollView` or `View`.
+- **Safe areas:** Expo Router already wraps the app in `SafeAreaProvider`, so the app adds no provider of its own. Insets apply only where the screen actually meets a system area, so a screen below the native Stack header gets no extra top padding; screens pass a narrower `edges` list only when they need to.
+- **Keyboard:** the built-in `KeyboardAvoidingView` with `behavior="padding"` on iOS and Android. It adds bottom padding equal to how much the keyboard overlaps the screen, which stays 0 if Android has already resized the window (`adjustResize`, edge-to-edge). iOS adjusts as the keyboard starts to move; Android adjusts after it has appeared, without animation. No keyboard library is used.
+- **Scrolling:** by default the content is a `ScrollView` with `keyboardShouldPersistTaps="handled"`, so buttons and inputs respond to a tap while the keyboard is open. Its content can grow (`flexGrow: 1`) to fill the screen. `scrollable={false}` renders a plain `View` with the same layout.
+- **Navigation stays outside:** `AppScreen` does not import Expo Router or React Navigation. A screen below the native header passes the header height as `keyboardVerticalOffset` (for example from `useHeaderHeight()`, which throws outside a screen with a header).
+- **Device verification:** Jest checks the configuration and simulated keyboard events only. Real safe-area insets, the top inset below the header, keyboard clearance, the header offset, and large font sizes must be checked on Android and iOS devices (FR-101e; IMPLEMENTATION_PLAN Phase 1 and Phase 4).
+
 ### 5.5 Styling conventions
 
 - Use **static design tokens** in `src/ui/theme/` for colours, spacing, radius, typography, and elevation. Keep these tokens centralized; do not scatter literal colours, sizes, or font values in components.
