@@ -6,6 +6,7 @@ export const palette = {
   neutral0: '#FFFFFF',
   neutral50: '#FAFAF7',
   neutral200: '#E3E5E1',
+  neutral400: '#858C88',
   neutral500: '#6B726E',
   neutral600: '#5C635F',
   neutral900: '#1F2421',
@@ -20,6 +21,8 @@ export const colors = {
   surface: palette.neutral0,
   // Decorative dividers only; not intended for input or control boundaries.
   border: palette.neutral200,
+  // Text-input outlines. Meets the 3:1 non-text contrast minimum (WCAG 2.2 SC 1.4.11).
+  inputBorder: palette.neutral400,
   textPrimary: palette.neutral900,
   textSecondary: palette.neutral600,
   accent: palette.green600,

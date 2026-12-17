@@ -188,6 +188,24 @@ These boundaries refine the dependency rules in §3:
 - Prefer small, composable props over long lists of boolean configuration flags.
 - Move a component from a feature into `src/ui/components/` only when a second feature needs it and it can be made presentational.
 
+#### `AppTextInput` (FR-102c decisions D1–D6, approved 17 December 2026)
+
+- **D1 Theme tokens:** palette `neutral400` (`#858C88`) with the semantic token `inputBorder` for input outlines. The decorative `border` token is not used for controls. `inputBorder` must meet the 3:1 non-text contrast minimum (WCAG 2.2 SC 1.4.11) against `surface` and `background`; `accent` and `error` outlines must meet it against `surface`. Contrast is tested in `tests/ui/theme/colors.test.ts`.
+- **D2 API:** a presentational, controlled component with explicit props: required `label`, `value` and `onChangeText`; optional `onBlur` (`BlurEvent`), `onFocus` (`FocusEvent`), `onSubmitEditing`, `hint`, `error`, `placeholder`, `keyboardType`, `inputMode`, `returnKeyType`, `editable` (default `true`), `testID`, and `ref` (React 19 ref prop, typed `TextInputInstance`). It does not accept `style`, `allowFontScaling`, `maxFontSizeMultiplier`, or a `TextInputProps` spread. `secureTextEntry`, `autoComplete`, `autoCapitalize`, `maxLength`, and `multiline` are added only when a feature needs them. When both `inputMode` and `keyboardType` are set, React Native uses `inputMode`. React Hook Form is wired up in feature code, not inside the component. The placeholder never replaces the visible label.
+- **D3 States:**
+
+  | State | Appearance |
+  |---|---|
+  | Default | 1-point `inputBorder` outline, `surface` background, `textPrimary` text |
+  | Focused | 2-point `accent` outline (only while editable) |
+  | Error | 2-point `error` outline and the visible error text; error takes priority over focus |
+  | Disabled (`editable={false}`) | `disabledBackground` and `disabledText`; the outline stays `inputBorder`, or `error` when there is an error |
+
+  Minimum height is 48 points, never a fixed height. When the outline grows to 2 points, the padding shrinks by the same amount so the text does not move. Input text uses the body font size and weight, without `lineHeight`. Placeholder uses `textSecondary`; cursor and selection use `accent`.
+- **D4 Disabled:** `editable={false}` prevents editing and reports `accessibilityState.disabled`. The visible label, hint and error stay visible.
+- **D5 Error announcements:** after render, the component announces an error that appears or whose message changes after mount, using `AccessibilityInfo.announceForAccessibilityWithOptions(…, { queue: true })` (queued on iOS; Android announces without options). An error present at mount is not announced. Re-renders with the same error and clearing the error do not announce. There is no Android live region. The component does not manage form-level focus; feature screens move focus to the first invalid field after submission.
+- **D6 Screen readers:** the input's accessible name is the label, followed by the error when there is one (for example "Total rent. Error: Enter an amount."). The error is in the name because users can turn spoken hints off. `accessibilityHint` holds only the optional hint text. The visible label, hint and error texts are hidden from screen readers so they are not read twice; the input itself stays accessible.
+
 ### 5.5 Styling conventions
 
 - Use **static design tokens** in `src/ui/theme/` for colours, spacing, radius, typography, and elevation. Keep these tokens centralized; do not scatter literal colours, sizes, or font values in components.

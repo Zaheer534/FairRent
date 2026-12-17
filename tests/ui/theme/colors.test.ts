@@ -3,6 +3,8 @@ import { colors, type ColorToken } from '@/ui/theme';
 // WCAG 2.x contrast ratio for opaque #RRGGBB colours.
 // https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio
 const WCAG_AA_NORMAL_TEXT = 4.5;
+// WCAG 2.2 SC 1.4.11: boundaries of user-interface components and their states.
+const WCAG_AA_NON_TEXT = 3;
 
 function relativeLuminance(hex: string): number {
   const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
@@ -61,6 +63,24 @@ describe('semantic colour contrast (WCAG AA, normal text)', () => {
   it.each(textPairs)('%s on %s meets 4.5:1', (foreground, background) => {
     expect(contrastRatio(colors[foreground], colors[background])).toBeGreaterThanOrEqual(
       WCAG_AA_NORMAL_TEXT,
+    );
+  });
+});
+
+describe('semantic colour contrast (WCAG AA, non-text UI components)', () => {
+  // Boundaries that identify a control or its state, on the surfaces they appear on:
+  // AppTextInput's default outline (inputBorder), focused outline (accent) and error outline.
+  // The field sits on `surface`; its outline also borders the screen `background`.
+  const componentPairs: [ColorToken, ColorToken][] = [
+    ['inputBorder', 'surface'],
+    ['inputBorder', 'background'],
+    ['accent', 'surface'],
+    ['error', 'surface'],
+  ];
+
+  it.each(componentPairs)('%s on %s meets 3:1', (foreground, background) => {
+    expect(contrastRatio(colors[foreground], colors[background])).toBeGreaterThanOrEqual(
+      WCAG_AA_NON_TEXT,
     );
   });
 });
