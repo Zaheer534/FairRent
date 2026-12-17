@@ -17,7 +17,7 @@ Tasks:
 - [ ] Approve PRD and MVP boundaries.
 - [x] Approve the maximum combined enabled feature weight: 0.80 (80%).
 - [ ] Approve the complete room scoring and occupant splitting model. (The room scoring formula is approved; see the calculation constraints in `PHASE0_DECISIONS.md`. Approval of the complete model in `CALCULATION_RULES.md` §4–§8, including occupant splitting, is still pending.)
-- [ ] Approve default feature list and weights (current defaults total 0.68 / 68.00%). (The six feature keys were approved as stable identifiers on 17 December 2026; labels, default weights and default enabled states remain unapproved.)
+- [ ] Approve default feature list and weights (current defaults total 0.68 / 68.00%). (The six feature keys were approved as stable identifiers on 17 December 2026; labels, per-feature default weights and default enabled states remain unapproved; the combined default of 6800 bps (D-010) is approved.)
 - [x] Approve currency and area-unit behaviour (17 December 2026; see `PHASE0_DECISIONS.md` and `PHASE0_CURRENCY_AREA_OPTIONS.md`).
 - [x] Approve architecture and dependency rules (D-017, 17 December 2026).
 - [ ] Approve database schema.

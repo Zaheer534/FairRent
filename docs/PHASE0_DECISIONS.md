@@ -39,7 +39,7 @@
 ## Still requiring explicit Phase 0 approval
 
 This record does not claim that all product and technical specifications have been approved. The user should review and approve:
-- The complete calculation model, including the feature list and default weights.
+- The complete calculation model, including the feature list and per-feature default weights (the combined default of 6800 bps is approved, D-010).
 - Currency and area input constraints. *(Approved 17 December 2026; see "Approved currency and area-unit behaviour" below.)*
 - The database schema and local data lifecycle.
 - The navigation and screen specifications.
