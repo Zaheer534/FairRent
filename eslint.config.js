@@ -27,7 +27,7 @@ const restrictPackages = (files, group, message) => ({
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*', 'web-build/*', '.expo/*'],
+    ignores: ['dist/*', 'web-build/*', '.expo/*', 'coverage/*'],
   },
 
   // Resolve the tsconfig.json "paths" alias (@/* -> src/*) so the boundary rules below
