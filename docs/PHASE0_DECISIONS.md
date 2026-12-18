@@ -171,10 +171,10 @@ Currencies:
 - A saved calculation's stored currency code and exponent stay authoritative for viewing, export and unrelated edits, even if a later app version changes that currency's metadata or removes it from the list. Current metadata applies to new calculations, currency changes and imports; imports with an unknown code or a mismatched exponent are rejected.
 
 Monetary input:
-- At most 12 digits before the decimal separator, for every currency. This is a product rule that keeps every amount within the safe-integer range; it is not a realistic rent cap.
+- At most 12 digits before the decimal separator, for every currency. Every entered digit counts, including leading zeros: "000000000001" is accepted and "0000999999999999" is rejected. This is a product rule that keeps every amount within the safe-integer range; it is not a realistic rent cap. Stored and imported integers are checked separately by value (below 10^(12 + exponent) minor units).
 - The decimal separator may be a point or a comma; at most one separator is allowed, and it is always the decimal separator. Grouping separators (comma or point used as a group, spaces, apostrophes, U+00A0, U+202F, U+066C) are rejected.
 - Digits 0–9 are accepted, and Arabic-Indic (U+0660–U+0669), Extended Arabic-Indic (U+06F0–U+06F9), Devanagari (U+0966–U+096F) and Bengali (U+09E6–U+09EF) digits are converted to 0–9. The Arabic decimal separator U+066B is accepted as a decimal separator.
-- Leading and trailing whitespace is trimmed; internal whitespace is rejected. Empty input, signs, exponent notation, currency symbols or codes, and letters are rejected. Leading zeros are accepted. A leading or trailing separator (".5", "5.") is accepted when the exponent is at least 1; any separator is rejected when the exponent is 0. More fraction digits than the exponent are rejected, never rounded. Zero is rejected for rent.
+- Leading and trailing whitespace is trimmed; internal whitespace is rejected. Whitespace means this explicit set of 25 code points, the ones ECMAScript `String.prototype.trim()` removes: U+0009–U+000D, U+0020, U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029, U+202F, U+205F, U+3000 and U+FEFF. This set applies to amount and area input only; names follow the name-validation rules. Empty input, signs, exponent notation, currency symbols or codes, and letters are rejected. Leading zeros are accepted. A leading or trailing separator (".5", "5.") is accepted when the exponent is at least 1; any separator is rejected when the exponent is 0. More fraction digits than the exponent are rejected, never rounded. Zero is rejected for rent.
 - The interpreted value is shown while the user types.
 - Parsing is a pure domain function that returns integer minor units, using string arithmetic only.
 
@@ -183,7 +183,7 @@ Area units:
 - Until the user sets a default in Settings, the default area unit is ft² for the regions US, IN, PK and BD, and m² for every other region or when no region is available. A default set in Settings always wins.
 - Area input uses the same separator, grouping and digit rules as money, with at most three decimal places and at most 12 digits before the decimal separator. Values must be positive. The 12-digit bound restates the existing safe-integer limit; it is not a realistic area maximum.
 - Areas are stored and calculated in the unit the user entered; no conversion happens at storage or calculation boundaries. Changing a calculation's area unit relabels the existing values without converting them, after a confirmation when any room has an area. Relabelling leaves every allocation unchanged.
-- Area display is domain-owned in `src/domain/area/`: device-locale grouping, digits 0–9, trailing fraction zeros removed (for example "120 ft²"), and the unit shown as "m²" or "ft²" with the accessibility label "square metres" or "square feet".
+- Area display is domain-owned in `src/domain/area/`: device-locale grouping, digits 0–9, trailing fraction zeros removed (for example "120 ft²"), and the unit shown as "m²" or "ft²" with the accessibility label "square metres" or "square feet". When locale formatting is unavailable (no `Intl`, or the locale is rejected), the number is formatted with "," as the grouping separator, "." as the decimal separator and digits 0–9, for example "1,234,567.5 m²".
 
 Monetary display (OD-09 follow-ups):
 - Displayed amounts always use digits 0–9 (`numberingSystem: 'latn'`), with the device locale's grouping and decimal separator.
@@ -195,11 +195,18 @@ Still open: the locale and format of the readable text summary, and the app's UI
 
 ### Approved FR-103 scope and name-validation rules
 
-Approved by the user on 17 December 2026. These decisions define the scope of FR-103 and the exact character rules for OD-08 name validation. They do not authorize FR-103 implementation, do not change algorithm version 1, and do not approve the default feature list, the database schema, or the screen specifications.
+Approved by the user on 17 December 2026. These decisions define the scope of FR-103 and the exact character rules for OD-08 name validation. FR-103 implementation was separately authorized and has been completed and formally accepted. These decisions do not change algorithm version 1 or approve the default feature list, the database schema, or the screen specifications.
+
+Five clarifications were approved after the FR-103 implementation audit (17 December 2026) and are recorded where the rules live:
+- the 12-digit input limit counts every entered digit, including leading zeros ("Monetary input" above);
+- amount and area input trim the explicit 25-code-point whitespace set ("Monetary input" above);
+- area formatting falls back to "," grouping and "." decimals when locale formatting is unavailable ("Area units" above);
+- version-1 feature lists contain exactly the six system keys ("Feature keys" below);
+- stored names must already be canonical, while input validation normalizes them ("Additional rules" below).
 
 Feature keys:
 - The six system feature keys `attached_bathroom`, `balcony`, `natural_light`, `air_conditioning`, `privacy` and `wardrobe` are approved as stable identifiers only. Their labels, per-feature default weights and default enabled states remain unapproved (`IMPLEMENTATION_PLAN.md` §2, "Approve default feature list and weights"). The approved combined default of 6800 bps (D-010) is unchanged.
-- FR-103 validates three separate rules: every key in a calculation's feature list is one of the six system keys; a calculation's feature list contains no duplicate keys; and every room rating key exists in that calculation's stored feature list (OD-04). Checking rating keys against a calculation's own list does not replace the system-key check.
+- FR-103 validates four separate rules: every key in a calculation's feature list is one of the six system keys; a calculation's feature list contains no duplicate keys; a calculation's feature list contains all six system keys (OD-04's complete copy), so a version-1 feature list contains exactly the six keys, in any order; and every room rating key exists in that calculation's stored feature list (OD-04). Checking rating keys against a calculation's own list does not replace the system-key check. The completeness rule applies to algorithm version 1; behaviour for future feature lists is not decided.
 
 Scope:
 - Region-derived default currency and area unit are excluded from FR-103. They are computed outside `src/domain/` (ARCHITECTURE §6). No plan task owns them yet, and the list of euro-area regions that map to EUR is not yet defined.
@@ -221,6 +228,7 @@ Additional rules:
 - U+061C, U+200C, U+200D, U+200E and U+200F are explicitly allowed. Other format characters (category Cf) are not rejected, so Arabic, Persian, Urdu, Indic and emoji sequences are preserved. Most format characters are invisible and are in the BLANK set, so a name made only of them is blank.
 - The character sets are fixed tables in `src/domain/names/validateName.ts`. The implementation does not use regular-expression Unicode property escapes or `String.prototype.isWellFormed`, so Node and Hermes behave the same.
 - Updating the tables to a later Unicode version is a deliberate product-rule change. It is not tied to `algorithmVersion`.
+- Input validation normalizes: it returns the canonical name (NFC-normalized and trimmed), or `null` for a blank occupant name. Stored names in domain data must already be canonical: a required name must be canonical and non-blank, and an occupant name must be canonical or `null`. Whole-calculation validation rejects a non-canonical stored name with the issue code `not_normalized` and never normalizes stored data silently.
 - Accepted limitations: a name made only of combining marks counts as visible; private-use and unassigned characters count as visible; characters that a font renders as blank, or that the device cannot display, cannot be detected.
 
 Required name-validation tests (in addition to the general FR-103 tests):
